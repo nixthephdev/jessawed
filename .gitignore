@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/.vercel/
+/.impeccable/review/
+*.tsbuildinfo
+
+.vercel
