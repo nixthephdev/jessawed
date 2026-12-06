@@ -5,11 +5,32 @@ import { weddingConfig } from './weddingConfig'
 import { dateInWords, ordinalWords, parseTime, timeInWords, weddingInstant, yearWords } from './lib/dates'
 
 const defaults = structuredClone(weddingConfig)
+
+/** A stand-in for /api/wishes that every render of the app shares, like the real server. */
+let serverWishes: { id: string; name: string; message: string; at: number }[] = []
+let serverDown = false
+const fakeServer = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+  if (serverDown) throw new TypeError('Failed to fetch')
+  if (String(input) !== '/api/wishes') return new Response('Not found', { status: 404 })
+  if (init?.method === 'POST') {
+    const { name, message } = JSON.parse(String(init.body))
+    const wish = { id: `wish-${serverWishes.length + 1}`, name, message, at: Date.now() }
+    serverWishes = [wish, ...serverWishes]
+    return Response.json({ wish }, { status: 201 })
+  }
+  return Response.json({ wishes: serverWishes })
+})
+
 beforeEach(() => {
   weddingConfig.musicPath = ''
-  window.localStorage.clear()
+  serverWishes = []
+  serverDown = false
+  vi.stubGlobal('fetch', fakeServer)
 })
-afterEach(() => Object.assign(weddingConfig, structuredClone(defaults)))
+afterEach(() => {
+  vi.unstubAllGlobals()
+  Object.assign(weddingConfig, structuredClone(defaults))
+})
 
 async function openInvitation() {
   await userEvent.click(screen.getByRole('button', { name: /open invitation/i }))
@@ -114,18 +135,32 @@ describe('wedding invitation', () => {
     expect(screen.getByText(galleryCount('02 / 06'))).toBeInTheDocument()
   })
 
-  it('adds a guestbook wish and keeps it for the next visit', async () => {
+  it('sends a guestbook wish that other visitors see', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<App />)
     await openInvitation()
     await user.type(screen.getByLabelText('Your name'), 'Tita Rose')
     await user.type(screen.getByLabelText('Your wishes'), 'Congratulations to you both!')
     await user.click(screen.getByRole('button', { name: /send wishes/i }))
-    expect(within(screen.getByRole('list', { name: /wishes/i })).getByText('Tita Rose')).toBeInTheDocument()
+    expect(await within(screen.getByRole('list', { name: /wishes/i })).findByText('Tita Rose')).toBeInTheDocument()
+    expect(screen.getByLabelText('Your wishes')).toHaveValue('')
     unmount()
+    // Another visitor, on another device, loads the shared list.
     render(<App />)
     await openInvitation()
-    expect(screen.getByText('Congratulations to you both!')).toBeInTheDocument()
+    expect(await screen.findByText('Congratulations to you both!')).toBeInTheDocument()
+  })
+
+  it('keeps the wish and explains when it cannot be sent', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await openInvitation()
+    serverDown = true
+    await user.type(screen.getByLabelText('Your name'), 'Tito Ben')
+    await user.type(screen.getByLabelText('Your wishes'), 'Best wishes!')
+    await user.click(screen.getByRole('button', { name: /send wishes/i }))
+    expect(await screen.findByText(/could not be sent/i)).toBeInTheDocument()
+    expect(screen.getByLabelText('Your wishes')).toHaveValue('Best wishes!')
   })
 
   it('breaks the seal on the gift note to reveal the message', async () => {

@@ -497,10 +497,14 @@ h1, h2, h3, .muted, .lead, .intro__wording, .note__body p, .event-card__address 
 }
 .field :focus + label, .field :not(:placeholder-shown) + label { color: var(--gold-700); transform: translateY(-1.25rem) scale(0.78); }
 .reply-card .btn { justify-self: center; margin-top: 0.4rem; }
+.reply-card .btn:disabled { opacity: 0.7; cursor: progress; }
+.reply-card__status { margin: -0.6rem 0 0; color: var(--wine-700); font: italic 400 1rem/1.4 var(--display); text-align: center; }
+.reply-card__status:empty { display: none; }
+.field--trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .wishes { display: grid; gap: 1.6rem; max-width: 26rem; margin: 2.8rem auto 0; padding: 0; list-style: none; }
 .wishes blockquote { margin: 0; padding-top: 1.6rem; border-top: 1px solid var(--line-soft); }
-.wishes p { margin: 0; color: var(--ink-soft); font: italic 400 1.22rem/1.55 var(--display); overflow-wrap: anywhere; }
+.wishes p { margin: 0; white-space: pre-line; color: var(--ink-soft); font: italic 400 1.22rem/1.55 var(--display); overflow-wrap: anywhere; }
 .wishes p::before { content: '“'; }
 .wishes p::after { content: '”'; }
 .wishes footer { margin-top: 0.8rem; }
