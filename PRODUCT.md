@@ -33,7 +33,7 @@ Guests first encounter a sealed invitation card, open it by touch or keyboard, a
 
 ## Brand Commitments
 
-The names are “Jessa” and “Mark”. The date, venues and schedule are sample values until confirmed. The invitation is formal, romantic, and premium, like an engraved stationery suite: deep oxblood, warm ivory, antique gold hairlines, Cormorant Garamond with small tracked labels, and restrained botanicals. The supplied screenshots and a screen recording of the Chungdoi minimalism dark-red demo set the section flow and mood; its artwork and photography are not reused.
+The names are “Jessa” and “Dale”. The date, venues and schedule are sample values until confirmed. The invitation is formal, romantic, and premium, like an engraved stationery suite: deep oxblood, warm ivory, antique gold hairlines, Cormorant Garamond with small tracked labels, and restrained botanicals. The supplied screenshots and a screen recording of the Chungdoi minimalism dark-red demo set the section flow and mood; its artwork and photography are not reused.
 
 ## Evidence on Hand
 

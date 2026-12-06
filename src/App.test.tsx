@@ -59,7 +59,7 @@ describe('wedding invitation', () => {
     await waitFor(() => {
       expect(screen.getByRole('main', { name: /wedding invitation/i })).toHaveFocus()
     }, { timeout: 3500 })
-    expect(screen.getByRole('heading', { name: /jessa and mark/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /jessa and dale/i })).toBeInTheDocument()
   })
 
   it('spells out the invitation like engraved stationery', async () => {
@@ -94,7 +94,7 @@ describe('wedding invitation', () => {
     weddingConfig.photoPath = '/photos/couple.jpg'
     render(<App />)
     await openInvitation()
-    const photo = screen.getByAltText('Jessa and Mark')
+    const photo = screen.getByAltText('Jessa and Dale')
     expect(photo).toHaveAttribute('src', '/photos/couple.jpg')
     expect(photo).toHaveStyle({ objectPosition: '50% 38%' })
     fireEvent.error(photo)

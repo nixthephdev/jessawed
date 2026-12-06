@@ -3,7 +3,7 @@ status: built
 surface: wedding-invitation
 ---
 
-# Jessa & Mark Wedding Invitation — Design System
+# Jessa & Dale Wedding Invitation — Design System
 
 ## Visual idea
 

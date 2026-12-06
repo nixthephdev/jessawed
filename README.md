@@ -36,8 +36,8 @@ Edit only `src/weddingConfig.ts`. It holds the names, host line and invitation w
 
 ## Add the real couple photo
 
-1. Place the image in `public/photos/`, for example `public/photos/jessa-and-mark.jpg`.
-2. Set `photoPath` to `/photos/jessa-and-mark.jpg` in `src/weddingConfig.ts`.
+1. Place the image in `public/photos/`, for example `public/photos/jessa-and-dale.jpg`.
+2. Set `photoPath` to `/photos/jessa-and-dale.jpg` in `src/weddingConfig.ts`.
 3. Adjust `photoFocalPoint` from `0` to `100`. `x` moves left/right and `y` moves up/down. For example, `{ x: 50, y: 30 }` keeps faces near the top of the arch.
 
 The photo fills the arched frame under “Save the date” (a portrait photo works best). If the path is empty or the image cannot load, the botanical painting takes its place.

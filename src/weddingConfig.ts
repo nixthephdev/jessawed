@@ -60,7 +60,7 @@ export type WeddingConfig = {
  */
 export const weddingConfig: WeddingConfig = {
   brideName: 'Jessa',
-  groomName: 'Mark',
+  groomName: 'Dale',
   // The line above the names, e.g. "Together with their families" or "Mr. & Mrs. Santos invite you".
   hostLine: 'Together with their families',
   invitationWording: 'request the honour of your presence at the celebration of their marriage',
@@ -101,7 +101,7 @@ export const weddingConfig: WeddingConfig = {
   musicPath: '/assets/tahanan-wedding.mp3',
   photoPath: '',
   photoFocalPoint: { x: 50, y: 38 },
-  // Photos for the gallery, e.g. { src: '/photos/01.jpg', alt: 'Jessa and Mark in Baguio' }.
+  // Photos for the gallery, e.g. { src: '/photos/01.jpg', alt: 'Jessa and Dale in Baguio' }.
   // While empty, the gallery shows details from the botanical artwork.
   gallery: [],
 }
