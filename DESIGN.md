@@ -44,7 +44,7 @@ Reduced motion skips every scripted effect and keeps short crossfades. Focus mov
 
 ## Assets
 
-`public/assets/botanical-placeholder.png` was created with the built-in image generator for this invitation. `public/assets/florals/branch.png` and `cluster.png` are transparent sprigs cut from it with an ffmpeg colour key (paper `#EDD8BE`); the gallery frames details of it until real photos are added.
+`public/assets/botanical-placeholder.png` was created with the built-in image generator for this invitation. `public/assets/florals/branch.png`, `bouquet.png` and `spray.png` are transparent sprigs cut from it with an ffmpeg colour key (paper `#EDD8BE`). Cuts run through stems, which fade out; the bouquet's left side is the painting's own edge and sits flush with the page edge; the gallery frames details of it until real photos are added.
 
 Artwork generation prompt:
 

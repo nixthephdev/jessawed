@@ -93,8 +93,12 @@ button:disabled { cursor: default; }
   user-select: none;
   pointer-events: none;
   filter: drop-shadow(0 8px 12px rgba(40, 5, 12, 0.22));
-  /* The sprigs were cut from a larger painting: fade the cut edges away. */
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+/* Each cut runs through stems, which fade out; painted edges stay crisp. */
+.floral--bouquet { mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent); }
+.floral--spray { mask-image: linear-gradient(to right, transparent, #000 9%, #000 86%, transparent); }
+.floral--branch {
+  mask-image: linear-gradient(to right, transparent, #000 15%), linear-gradient(to top, transparent, #000 22%);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
 }
@@ -183,9 +187,9 @@ button:disabled { cursor: default; }
   pointer-events: none;
 }
 
-.cover-card__floral { position: absolute; top: -1.5rem; width: 34%; z-index: 1; }
-.cover-card__floral--left { left: -13%; }
-.cover-card__floral--right { right: -13%; }
+.cover-card__floral { position: absolute; top: -1.6rem; width: 50%; z-index: 1; pointer-events: none; }
+.cover-card__floral--left { left: -15%; }
+.cover-card__floral--right { right: -15%; }
 
 .cover-card__seal {
   position: relative;
@@ -357,7 +361,7 @@ button:disabled { cursor: default; }
 .monogram-card__letters i { margin: 0 0.15rem; font: 400 0.55em/1 var(--script); color: var(--gold-500); }
 .monogram-card__date { font-size: 0.66rem; letter-spacing: 0.24em; color: var(--muted); }
 
-.envelope__flowers { position: absolute; z-index: 3; left: -9%; bottom: 22%; width: 56%; transform-origin: 70% 90%; }
+.envelope__flowers { position: absolute; z-index: 3; left: 1%; bottom: 40%; width: 50%; transform-origin: 70% 90%; }
 .envelope__flowers img { transform-origin: 70% 90%; }
 
 /* The front pocket: side flaps meet in a V under the seal, with a soft shadow along the edge. */
@@ -428,10 +432,12 @@ button:disabled { cursor: default; }
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+/* Bouquets sit flush with the page edge (the card's margin), where the painting itself ends. */
 .card__floral { position: absolute; z-index: 2; pointer-events: none; }
-.card__floral--right { right: -15%; top: 16%; width: 36%; }
-.card__floral--left { left: -14%; top: 18%; width: 34%; }
-.card__floral--top { right: -17%; top: -3.8rem; width: 54%; }
+.card__floral--right { right: -1.25rem; top: 15%; width: 38%; }
+.card__floral--left { left: -1.25rem; top: 15%; width: 38%; }
+.card__floral--top { right: -1.25rem; top: -3.4rem; width: 60%; }
+.card__floral .floral { filter: brightness(1.14) saturate(1.06) drop-shadow(0 8px 14px rgba(20, 0, 6, 0.4)); }
 .card__title { position: relative; z-index: 3; }
 
 .parents { display: flex; justify-content: center; gap: 1.2rem; margin: 0 0 1.2rem; font-size: 0.72rem; line-height: 1.5; }
@@ -614,7 +620,7 @@ button:disabled { cursor: default; }
 
 /* ═════════════ Guestbook ═════════════ */
 
-.guestbook { padding: 1.5rem 1.25rem; }
+.guestbook { position: relative; padding: 1.5rem 1.25rem; }
 .guestbook__card {
   position: relative;
   display: grid;
@@ -643,7 +649,7 @@ button:disabled { cursor: default; }
 .guestbook__card input:focus, .guestbook__card textarea:focus { outline: none; border-color: var(--wine-900); box-shadow: 0 0 0 3px rgba(181, 138, 66, 0.25); }
 .guestbook__card ::placeholder { color: #a38b80; }
 .guestbook__actions { display: flex; justify-content: flex-end; }
-.guestbook__floral { position: absolute; left: -16%; bottom: -16%; width: 36%; z-index: 1; }
+.guestbook__floral { position: absolute; z-index: 2; left: 0; top: 9.5rem; width: 34%; max-width: 10rem; pointer-events: none; }
 
 .wishes { display: grid; gap: 0.6rem; max-width: 21rem; margin: 1.6rem auto 0; padding: 0; list-style: none; }
 .wishes li { padding: 0.8rem 0.95rem; border: 1px solid rgba(74, 10, 26, 0.12); border-radius: 6px; background: #fbf7f0; box-shadow: 0 4px 12px rgba(60, 10, 20, 0.05); }

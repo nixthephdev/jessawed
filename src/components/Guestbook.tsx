@@ -44,8 +44,8 @@ export function Guestbook() {
 
   return (
     <section className="guestbook" aria-labelledby="guestbook-title">
+      <div className="guestbook__floral" data-sway="left"><Floral kind="bouquet" /></div>
       <form className="guestbook__card" onSubmit={submit} data-reveal>
-        <div className="guestbook__floral"><Floral kind="cluster" /></div>
         <h2 id="guestbook-title" className="section-title">Guestbook</h2>
         <label className="sr-only" htmlFor="wish-name">Your name</label>
         <input id="wish-name" value={name} onChange={event => setName(event.target.value)} placeholder="Enter your name*" maxLength={60} required autoComplete="name" />

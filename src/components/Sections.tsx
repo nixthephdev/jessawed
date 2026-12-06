@@ -44,7 +44,7 @@ export function CeremonyCard() {
   const parents = [c.brideParents.trim(), c.groomParents.trim()].filter(Boolean)
   return (
     <section className="card card--wine" aria-labelledby="ceremony-title">
-      <div className="card__floral card__floral--right" data-sway><Floral kind="cluster" flip /></div>
+      <div className="card__floral card__floral--right" data-sway="right"><Floral kind="bouquet" flip /></div>
       <h2 id="ceremony-title" className="card__title" data-split>Ceremony Info</h2>
       {parents.length > 0 && (
         <div className={`parents${parents.length === 2 ? ' parents--pair' : ''}`} data-reveal="stagger">
@@ -138,7 +138,7 @@ export function ReceptionCard() {
 
   return (
     <section className="card card--wine" aria-labelledby="reception-title">
-      <div className="card__floral card__floral--left" data-sway><Floral kind="cluster" /></div>
+      <div className="card__floral card__floral--left" data-sway="left"><Floral kind="bouquet" /></div>
       <h2 id="reception-title" className="card__title" data-split>Reception Info</h2>
       <p className="card__kicker" data-reveal>The reception will take place at</p>
       <p className="event-block__venue" data-reveal>{display(c.receptionVenue)}</p>
@@ -261,7 +261,7 @@ export function Schedule() {
   if (!schedule.length) return null
   return (
     <section className="card card--wine schedule" aria-labelledby="schedule-title">
-      <div className="card__floral card__floral--top" data-sway><Floral kind="branch" /></div>
+      <div className="card__floral card__floral--top" data-sway="top"><Floral kind="branch" /></div>
       <h2 id="schedule-title" className="card__title" data-split>Wedding Day Schedule</h2>
       <ol className="timeline" data-timeline>
         {schedule.map(item => {

@@ -74,14 +74,14 @@ export function Cover({ onStart, onOpen, onRevealed }: CoverProps) {
             animate={opening ? { x: -60, opacity: 0, filter: 'blur(6px)' } : { x: 0, opacity: 1, filter: 'blur(0px)' }}
             transition={{ duration: 0.9, delay: opening ? 0.2 : 0, ease: EASE_OUT }}
           >
-            <Floral kind="cluster" />
+            <Floral kind="branch" />
           </motion.div>
           <motion.div
             className="cover-card__floral cover-card__floral--right"
             animate={opening ? { x: 60, opacity: 0, filter: 'blur(6px)' } : { x: 0, opacity: 1, filter: 'blur(0px)' }}
             transition={{ duration: 0.9, delay: opening ? 0.2 : 0, ease: EASE_OUT }}
           >
-            <Floral kind="cluster" flip />
+            <Floral kind="branch" flip />
           </motion.div>
 
           <motion.span

@@ -53,7 +53,7 @@ export function Hero() {
         <div className="envelope__back" />
         <EnvelopePhoto />
         <div className="envelope__flowers" data-hero="flowers">
-          <Floral kind="cluster" />
+          <Floral kind="spray" />
         </div>
         <div className="envelope__pocket" />
         <WaxSeal className="envelope__seal" />

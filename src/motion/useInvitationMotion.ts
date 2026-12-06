@@ -10,7 +10,7 @@ const EASE = 'expo.out'
  *   data-split            heading lines rise from a mask
  *   data-reveal           fades up; "stagger" staggers its children
  *   data-scrub-words      words brighten as the passage scrolls through view
- *   data-sway             florals grow in from their stem, then sway with the scroll
+ *   data-sway="left|right|top"  florals grow out from the page edge they are anchored to, then drift with the scroll
  *   data-timeline         the schedule's line draws down as each entry arrives
  */
 export function useInvitationMotion(rootRef: RefObject<HTMLElement | null>, active: boolean) {
@@ -91,19 +91,21 @@ export function useInvitationMotion(rootRef: RefObject<HTMLElement | null>, acti
       })
     })
 
-    all('[data-sway]').forEach((floral, index) => {
-      const direction = index % 2 ? 1 : -1
+    // Sprigs sit flush against the page edge, so they grow from that edge and only drift
+    // vertically: tilting them would pull the painted edge away from the page edge.
+    const ORIGINS: Record<string, string> = { left: '0% 50%', right: '100% 50%', top: '100% 0%' }
+    all('[data-sway]').forEach(floral => {
+      const origin = ORIGINS[floral.dataset.sway ?? ''] ?? '50% 50%'
       gsap.from(floral, {
-        scale: 0.4,
-        rotate: direction * 25,
+        scale: 0.55,
         autoAlpha: 0,
-        duration: 1.8,
-        ease: 'back.out(1.4)',
+        transformOrigin: origin,
+        duration: 1.6,
+        ease: 'expo.out',
         scrollTrigger: { trigger: floral, start: 'top 90%', once: true },
       })
-      // The sway turns the sprig inside, leaving the entrance its own transform.
-      gsap.fromTo(floral.firstElementChild, { rotate: direction * -4 }, {
-        rotate: direction * 4,
+      gsap.fromTo(floral.firstElementChild, { y: -18 }, {
+        y: 18,
         ease: 'none',
         immediateRender: false,
         scrollTrigger: { trigger: floral, start: 'top bottom', end: 'bottom top', scrub: 1 },

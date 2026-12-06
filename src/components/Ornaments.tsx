@@ -57,9 +57,12 @@ export function HeartBurst({ count = 26, spread = 240, delay = 0 }: { count?: nu
   )
 }
 
-type FloralProps = { kind: 'branch' | 'cluster'; className?: string; flip?: boolean }
+type FloralProps = { kind: 'branch' | 'bouquet' | 'spray'; className?: string; flip?: boolean }
 
-/** A sprig cut from the botanical artwork. */
+/**
+ * A sprig cut from the botanical artwork. Each cut runs through stems, which fade out;
+ * the bouquet's left side is the painting's own edge, so it sits flush against the page edge.
+ */
 export function Floral({ kind, className = '', flip = false }: FloralProps) {
   return (
     <img
@@ -68,7 +71,7 @@ export function Floral({ kind, className = '', flip = false }: FloralProps) {
       alt=""
       aria-hidden="true"
       draggable={false}
-      loading={kind === 'branch' ? 'eager' : 'lazy'}
+      loading={kind === 'bouquet' ? 'lazy' : 'eager'}
     />
   )
 }
