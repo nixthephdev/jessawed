@@ -3,12 +3,9 @@ export type FocalPoint = {
   y: number
 }
 
-export type ScheduleIcon = 'arrival' | 'ceremony' | 'photos' | 'cocktails' | 'dinner' | 'toasts' | 'cake' | 'dance' | 'sendoff'
-
 export type ScheduleItem = {
   time: string
   event: string
-  icon: ScheduleIcon
 }
 
 export type GalleryPhoto = {
@@ -24,10 +21,11 @@ export type Swatch = {
 export type WeddingConfig = {
   brideName: string
   groomName: string
-  brideParents: string
-  groomParents: string
+  hostLine: string
+  invitationWording: string
   date: string
   timezone: string
+  location: string
   ceremonyTime: string
   ceremonyVenue: string
   ceremonyAddress: string
@@ -37,10 +35,11 @@ export type WeddingConfig = {
   receptionAddress: string
   receptionDirectionsUrl: string
   attire: string
+  attireNote: string
   attireColors: Swatch[]
   schedule: ScheduleItem[]
-  welcomeMessage: string
   rsvpUrl: string
+  rsvpBy: string
   giftMessage: string
   musicPath: string
   photoPath: string
@@ -54,18 +53,20 @@ export type WeddingConfig = {
  * SAMPLE DETAILS: the date, venues, times, attire and schedule below are placeholders
  * so the invitation can be previewed. Replace them before sending the link to guests.
  *
- * Date format: YYYY-MM-DD. Times are written the way guests should read them, e.g. "3:00 PM".
+ * Dates use YYYY-MM-DD. Times are written the way guests should read them, e.g. "3:00 PM";
+ * the invitation also spells them out ("three o'clock in the afternoon").
  * Leave a text field blank to show "To be announced"; empty lists hide their section.
  * Focal point values are percentages from 0–100 (x = left/right, y = top/bottom).
  */
 export const weddingConfig: WeddingConfig = {
   brideName: 'Jessa',
   groomName: 'Mark',
-  // Optional, e.g. "Mr. & Mrs. Santos". Shown on the ceremony card when filled.
-  brideParents: '',
-  groomParents: '',
+  // The line above the names, e.g. "Together with their families" or "Mr. & Mrs. Santos invite you".
+  hostLine: 'Together with their families',
+  invitationWording: 'request the honour of your presence at the celebration of their marriage',
   date: '2027-06-19',
   timezone: 'Asia/Manila',
+  location: 'Tagaytay City, Cavite',
   ceremonyTime: '3:00 PM',
   ceremonyVenue: 'Our Lady of Lourdes Parish',
   ceremonyAddress: 'Tagaytay City, Cavite',
@@ -74,27 +75,29 @@ export const weddingConfig: WeddingConfig = {
   receptionVenue: 'Taal Vista Hotel',
   receptionAddress: 'Aguinaldo Highway, Tagaytay City, Cavite',
   receptionDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Taal+Vista+Hotel+Tagaytay',
-  attire: 'Formal attire',
+  attire: 'Formal Attire',
+  attireNote: 'We kindly encourage our guests to dress in these tones.',
   attireColors: [
-    { name: 'Burgundy', color: '#5a0c1f' },
+    { name: 'Oxblood', color: '#4a0d1c' },
     { name: 'Mocha', color: '#6b5242' },
-    { name: 'Champagne', color: '#d9c3a5' },
+    { name: 'Champagne', color: '#d8c3a5' },
+    { name: 'Ivory', color: '#f1e9dc' },
   ],
   schedule: [
-    { time: '2:30 PM', event: 'Guests arrive and are seated', icon: 'arrival' },
-    { time: '3:00 PM', event: 'Wedding ceremony', icon: 'ceremony' },
-    { time: '4:15 PM', event: 'Family and group photos', icon: 'photos' },
-    { time: '5:00 PM', event: 'Cocktail hour', icon: 'cocktails' },
-    { time: '6:00 PM', event: 'Reception and dinner', icon: 'dinner' },
-    { time: '7:30 PM', event: 'Speeches and toasts', icon: 'toasts' },
-    { time: '8:15 PM', event: 'Cutting of the cake', icon: 'cake' },
-    { time: '8:30 PM', event: 'First dance and party', icon: 'dance' },
-    { time: '11:00 PM', event: 'Send-off', icon: 'sendoff' },
+    { time: '2:30 PM', event: 'Arrival of guests' },
+    { time: '3:00 PM', event: 'Wedding ceremony' },
+    { time: '4:15 PM', event: 'Family & group portraits' },
+    { time: '5:00 PM', event: 'Cocktail hour' },
+    { time: '6:00 PM', event: 'Reception & dinner' },
+    { time: '7:30 PM', event: 'Toasts & speeches' },
+    { time: '8:15 PM', event: 'Cutting of the cake' },
+    { time: '8:30 PM', event: 'First dance & celebration' },
+    { time: '11:00 PM', event: 'Farewell' },
   ],
-  // A short line guests read word by word as they scroll. Clear it to hide it.
-  welcomeMessage: 'Please join us as we celebrate the beginning of our life together.',
+  // A link to your RSVP form (e.g. Google Forms). The reply-by date shows either way.
   rsvpUrl: '',
-  giftMessage: 'Your presence is the greatest gift we could receive. Should you wish to bless us further, a gift toward our new home would be warmly appreciated.',
+  rsvpBy: '2027-05-01',
+  giftMessage: 'Your presence on our wedding day is the greatest gift of all. Should you wish to honour us with a gift, a contribution toward our new home would be received with heartfelt gratitude.',
   musicPath: '/assets/tahanan-wedding.mp3',
   photoPath: '',
   photoFocalPoint: { x: 50, y: 38 },

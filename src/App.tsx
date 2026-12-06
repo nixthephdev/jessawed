@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
-import { Pause, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { weddingConfig } from './weddingConfig'
-import { formatDate } from './lib/dates'
 import { Cover } from './components/Cover'
-import { Hero, initial } from './components/Hero'
+import { Hero } from './components/Hero'
 import { Gallery } from './components/Gallery'
-import { CeremonyCard, DressCode, ReceptionCard, Schedule, Venue } from './components/Sections'
 import { Guestbook } from './components/Guestbook'
-import { GiftBox } from './components/GiftBox'
-import { ChurchSketch, HeartIcon } from './components/Ornaments'
+import { initial } from './components/Ornaments'
+import { Attire, CalendarSection, Events, Footer, Gifts, Intro, Rsvp, Schedule } from './components/Sections'
 import { Cursor } from './motion/Cursor'
 import { useInvitationMotion } from './motion/useInvitationMotion'
 import { useSmoothScroll } from './motion/useSmoothScroll'
@@ -21,8 +19,7 @@ function App() {
   const invitationRef = useRef<HTMLElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
   const musicPath = weddingConfig.musicPath.trim()
-  const { brideName, groomName, date } = weddingConfig
-  const footerDate = formatDate(date, { month: 'long', day: 'numeric', year: 'numeric' })
+  const { brideName, groomName } = weddingConfig
 
   useSmoothScroll(revealed)
   useInvitationMotion(invitationRef, revealed)
@@ -57,38 +54,38 @@ function App() {
       </AnimatePresence>
       {opened && (
         <main ref={invitationRef} tabIndex={-1} className="invitation" aria-label="Wedding invitation">
-          <div className="scroll-progress" aria-hidden="true" />
-          <div className="sheet">
-            <Hero />
-            <CeremonyCard />
-            <Gallery />
-            <ReceptionCard />
-            <Venue />
-            <DressCode />
-            <Schedule />
-            <Guestbook />
-            <GiftBox />
-            <footer className="footer">
-              <ChurchSketch className="footer__sketch" />
-              <span className="footer__monogram" aria-hidden="true">
+          <Hero />
+          <div className="content">
+            <nav className="topbar" aria-label="Invitation">
+              <a className="topbar__mark" href="#top" onClick={event => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-label="Back to top">
                 {initial(brideName)}<i>&amp;</i>{initial(groomName)}
-              </span>
-              <p>With love, {brideName} &amp; {groomName}</p>
-              {footerDate && <p className="footer__date">{footerDate}</p>}
-              <HeartIcon className="footer__heart" />
-            </footer>
+              </a>
+              <a className="topbar__link" href="#rsvp">RSVP</a>
+              <span className="topbar__progress" aria-hidden="true" />
+            </nav>
+            <Intro />
+            <Events />
+            <Schedule />
+            <Gallery />
+            <CalendarSection />
+            <Attire />
+            <Rsvp />
+            <Guestbook />
+            <Gifts />
+            <Footer />
           </div>
         </main>
       )}
       {revealed && musicPath && (
         <button
-          className={`music-control${musicPlaying ? ' is-playing' : ''}`}
+          className={`music${musicPlaying ? ' is-playing' : ''}`}
           type="button"
-          data-magnetic="0.4"
           aria-label={musicPlaying ? 'Pause music' : 'Play music'}
           onClick={() => (musicPlaying ? audioRef.current?.pause() : playMusic())}
         >
-          {musicPlaying ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+          {musicPlaying
+            ? <span className="music__bars" aria-hidden="true"><i /><i /><i /></span>
+            : <Play size={14} strokeWidth={1.5} aria-hidden="true" />}
         </button>
       )}
       <Cursor />

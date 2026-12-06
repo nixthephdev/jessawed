@@ -1,64 +1,26 @@
-import { useEffect, useState } from 'react'
-import {
-  Cake, Camera, CalendarPlus, Car, Church, Download, GlassWater, Heart, Mic, Music, Navigation, UtensilsCrossed, Users,
-} from 'lucide-react'
-import { weddingConfig, type ScheduleIcon } from '../weddingConfig'
-import { dateParts, googleCalendarUrl, icsUrl, monthGrid, weddingInstant } from '../lib/dates'
-import { Floral, HeartIcon } from './Ornaments'
+import { useEffect, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowUpRight } from 'lucide-react'
+import { weddingConfig } from '../weddingConfig'
+import { dateInWords, formatDate, googleCalendarUrl, icsUrl, monthGrid, parseDate, timeInWords, weddingInstant } from '../lib/dates'
+import { GoldDust } from '../motion/GoldDust'
+import { Crest, Floral, Rule, WaxSeal } from './Ornaments'
 
 export const TBA = 'To be announced'
 const display = (value: string) => value.trim() || TBA
 
-/** "19 | June 2027" with the time and weekday above it. */
-function DateBlock({ time }: { time: string }) {
-  const parts = dateParts(weddingConfig.date)
-  return (
-    <div className="date-block">
-      <div className="date-block__meta">
-        <span>{time.trim() ? `At ${time.trim()}` : `Time ${TBA.toLowerCase()}`}</span>
-        {parts && <span>{parts.weekday}</span>}
-      </div>
-      {parts ? (
-        <div className="date-block__date">
-          <span className="date-block__day">{parts.day}</span>
-          <span className="date-block__month">{parts.month}<br />{parts.year}</span>
-        </div>
-      ) : <p className="date-block__tba">Date {TBA.toLowerCase()}</p>}
-    </div>
-  )
-}
+type SectionProps = { id: string; eyebrow: string; title: string; tone?: 'paper' | 'wine'; className?: string; children: ReactNode }
 
-function EventBlock({ label, venue, address, time }: { label: string; venue: string; address: string; time: string }) {
+/** Every section opens the same way: a small label, a light serif title and a hairline ornament. */
+export function Section({ id, eyebrow, title, tone = 'paper', className = '', children }: SectionProps) {
   return (
-    <div className="event-block" data-reveal>
-      <h3>{label}</h3>
-      <p className="event-block__venue">{display(venue)}</p>
-      {address.trim() && <p className="event-block__address">{address.trim()}</p>}
-      <DateBlock time={time} />
-    </div>
-  )
-}
-
-export function CeremonyCard() {
-  const c = weddingConfig
-  const parents = [c.brideParents.trim(), c.groomParents.trim()].filter(Boolean)
-  return (
-    <section className="card card--wine" aria-labelledby="ceremony-title">
-      <div className="card__floral card__floral--right" data-sway="right"><Floral kind="bouquet" flip /></div>
-      <h2 id="ceremony-title" className="card__title" data-split>Ceremony Info</h2>
-      {parents.length > 0 && (
-        <div className={`parents${parents.length === 2 ? ' parents--pair' : ''}`} data-reveal="stagger">
-          {parents.map(name => <p key={name}>{name}</p>)}
-        </div>
-      )}
-      {c.welcomeMessage.trim() && <p className="card__lead" data-scrub-words>{c.welcomeMessage.trim()}</p>}
-      <p className="card__names" data-reveal="stagger">
-        <span>{c.brideName}</span>
-        <em>&amp;</em>
-        <span>{c.groomName}</span>
-      </p>
-      <EventBlock label="Wedding Ceremony" venue={c.ceremonyVenue} address={c.ceremonyAddress} time={c.ceremonyTime} />
-      <EventBlock label="Reception" venue={c.receptionVenue} address={c.receptionAddress} time={c.receptionTime} />
+    <section id={id} className={`section section--${tone} ${className}`} aria-labelledby={`${id}-title`}>
+      <header className="section__head">
+        <p className="eyebrow" data-reveal>{eyebrow}</p>
+        <h2 id={`${id}-title`} data-split>{title}</h2>
+        <Rule />
+      </header>
+      {children}
     </section>
   )
 }
@@ -75,163 +37,155 @@ function Countdown({ target }: { target: number }) {
   const units = [
     ['Days', Math.floor(distance / 86_400_000)],
     ['Hours', Math.floor((distance / 3_600_000) % 24)],
-    ['Min', Math.floor((distance / 60_000) % 60)],
-    ['Sec', Math.floor((distance / 1000) % 60)],
+    ['Minutes', Math.floor((distance / 60_000) % 60)],
+    ['Seconds', Math.floor((distance / 1000) % 60)],
   ] as const
 
   return (
-    <section className="countdown" aria-label="Wedding countdown">
-      <h3>Countdown</h3>
-      <div className="countdown__units" data-reveal="stagger">
-        {units.map(([label, value]) => (
-          <div className="countdown__unit" key={label}>
-            {/* Keyed by value so each change rolls the new number in. */}
-            <span className="countdown__value"><span key={value}>{String(value).padStart(2, '0')}</span></span>
-            <small>{label}</small>
-          </div>
-        ))}
-      </div>
+    <section className="countdown" aria-label="Wedding countdown" data-reveal="stagger">
+      {units.map(([label, value]) => (
+        <div className="countdown__unit" key={label}>
+          {/* Keyed by value so each change eases the new number in. */}
+          <span className="countdown__value"><span key={value}>{String(value).padStart(2, '0')}</span></span>
+          <small>{label}</small>
+        </div>
+      ))}
     </section>
   )
 }
 
-function Calendar() {
-  const grid = monthGrid(weddingConfig.date)
-  if (!grid) return null
+/** The invitation itself, in the wording of engraved stationery. */
+export function Intro() {
+  const c = weddingConfig
+  const words = dateInWords(c.date)
+  const time = timeInWords(c.ceremonyTime)
+  const target = weddingInstant(c.date, c.timezone, c.ceremonyTime)
   return (
-    <div className="calendar" data-reveal>
-      <p className="calendar__title">{grid.title}</p>
-      <table>
-        <caption className="sr-only">{grid.title}, wedding day marked</caption>
-        <thead>
-          <tr>{['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(day => <th key={day} scope="col">{day}</th>)}</tr>
-        </thead>
-        <tbody>
-          {grid.weeks.map((week, row) => (
-            <tr key={row}>
-              {week.map((day, column) => (
-                <td key={column} aria-current={day === grid.selected ? 'date' : undefined}>
-                  {day === grid.selected ? (
-                    <span className="calendar__heart"><HeartIcon /><b>{day}</b></span>
-                  ) : day}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <section className="intro" aria-label="Invitation">
+      <div className="intro__floral" data-floral="left"><Floral kind="bouquet" /></div>
+      <div className="intro__body">
+        {c.hostLine.trim() && <p className="intro__host" data-reveal>{c.hostLine.trim()}</p>}
+        <p className="intro__names" data-reveal="stagger">
+          <span>{c.brideName}</span>
+          <em>&amp;</em>
+          <span>{c.groomName}</span>
+        </p>
+        {c.invitationWording.trim() && <p className="intro__wording" data-reveal>{c.invitationWording.trim()}</p>}
+        <Rule />
+        {words ? (
+          <div className="intro__when" data-reveal="stagger">
+            <p>{words.day}</p>
+            <p>{words.year}</p>
+            {time && <p>at {time}</p>}
+          </div>
+        ) : <p className="intro__when" data-reveal>Date {TBA.toLowerCase()}</p>}
+        <p className="intro__where" data-reveal>
+          {display(c.ceremonyVenue)}
+          {c.location.trim() && <><br /><span>{c.location.trim()}</span></>}
+        </p>
+      </div>
+      {target !== null && <Countdown target={target} />}
+    </section>
   )
 }
 
-export function ReceptionCard() {
+function EventCard({ label, time, venue, address, directions }: { label: string; time: string; venue: string; address: string; directions: string }) {
+  return (
+    <article className="event-card" data-reveal>
+      <p className="eyebrow">{label}</p>
+      <p className="event-card__time">{display(time)}</p>
+      <h3>{display(venue)}</h3>
+      {address.trim() && <p className="event-card__address">{address.trim()}</p>}
+      {directions.trim() && (
+        <a className="link" href={directions.trim()} target="_blank" rel="noreferrer" aria-label={`Get directions to the ${label.toLowerCase()}`}>
+          Directions <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+        </a>
+      )}
+    </article>
+  )
+}
+
+export function Events() {
   const c = weddingConfig
-  const target = weddingInstant(c.date, c.timezone, c.ceremonyTime)
-  const couple = `${c.brideName} & ${c.groomName}`
-  const event = target === null ? null : {
-    title: `Wedding of ${couple}`,
-    start: target,
+  return (
+    <Section id="celebration" eyebrow="The celebration" title="Ceremony & Reception">
+      <div className="events">
+        <EventCard label="Ceremony" time={c.ceremonyTime} venue={c.ceremonyVenue} address={c.ceremonyAddress} directions={c.ceremonyDirectionsUrl} />
+        <EventCard label="Reception" time={c.receptionTime} venue={c.receptionVenue} address={c.receptionAddress} directions={c.receptionDirectionsUrl} />
+      </div>
+    </Section>
+  )
+}
+
+export function Schedule() {
+  const { schedule } = weddingConfig
+  if (!schedule.length) return null
+  return (
+    <Section id="schedule" eyebrow="The day" title="Order of Events" tone="wine">
+      <ol className="order" data-order>
+        {schedule.map(item => (
+          <li key={`${item.time}-${item.event}`}>
+            <time>{item.time}</time>
+            <span>{item.event}</span>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )
+}
+
+export function CalendarSection() {
+  const c = weddingConfig
+  const grid = monthGrid(c.date)
+  const start = weddingInstant(c.date, c.timezone, c.ceremonyTime)
+  if (!grid) return null
+  const event = start === null ? null : {
+    title: `Wedding of ${c.brideName} & ${c.groomName}`,
+    start,
     hours: 9,
     location: [c.ceremonyVenue, c.ceremonyAddress].filter(Boolean).join(', '),
     details: `Ceremony at ${display(c.ceremonyVenue)}, followed by the reception at ${display(c.receptionVenue)}.`,
   }
-
   return (
-    <section className="card card--wine" aria-labelledby="reception-title">
-      <div className="card__floral card__floral--left" data-sway="left"><Floral kind="bouquet" /></div>
-      <h2 id="reception-title" className="card__title" data-split>Reception Info</h2>
-      <p className="card__kicker" data-reveal>The reception will take place at</p>
-      <p className="event-block__venue" data-reveal>{display(c.receptionVenue)}</p>
-      <div data-reveal><DateBlock time={c.receptionTime} /></div>
-      <div className="card__times" data-reveal="stagger">
-        <div><small>Ceremony</small><span>{display(c.ceremonyTime)}</span></div>
-        <div><small>Reception</small><span>{display(c.receptionTime)}</span></div>
+    <Section id="calendar" eyebrow="Save the date" title="Mark Your Calendar">
+      <div className="calendar" data-reveal>
+        <p className="calendar__title">{grid.title}</p>
+        <table>
+          <caption className="sr-only">{grid.title}, wedding day marked</caption>
+          <thead>
+            <tr>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => <th key={index} scope="col">{day}</th>)}</tr>
+          </thead>
+          <tbody>
+            {grid.weeks.map((week, row) => (
+              <tr key={row}>
+                {week.map((day, column) => (
+                  <td key={column} aria-current={day === grid.selected ? 'date' : undefined}>
+                    {day === grid.selected ? <span className="calendar__day">{day}</span> : day}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      {target !== null && <Countdown target={target} />}
-      <Calendar />
       {event && (
         <div className="calendar-links" data-reveal>
-          <a href={googleCalendarUrl(event)} target="_blank" rel="noreferrer">
-            <CalendarPlus size={15} aria-hidden="true" /> Add to Google Calendar
-          </a>
-          <a href={icsUrl(event)} download="wedding.ics">
-            <Download size={15} aria-hidden="true" /> Apple / Outlook
-          </a>
+          <a className="btn btn--ghost" href={googleCalendarUrl(event)} target="_blank" rel="noreferrer">Google Calendar</a>
+          <a className="btn btn--ghost" href={icsUrl(event)} download="wedding.ics">Apple · Outlook</a>
         </div>
       )}
-      {c.rsvpUrl.trim() && (
-        <a className="pill pill--ivory" href={c.rsvpUrl.trim()} target="_blank" rel="noreferrer" data-magnetic="0.3" data-cursor="Reply">
-          Confirm attendance
-        </a>
-      )}
-    </section>
+    </Section>
   )
 }
 
-const mapUrl = (place: string) => `https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`
-
-export function Venue() {
-  const c = weddingConfig
-  const venues = [
-    { key: 'ceremony', label: 'Ceremony', name: c.ceremonyVenue, address: c.ceremonyAddress, directions: c.ceremonyDirectionsUrl },
-    { key: 'reception', label: 'Reception', name: c.receptionVenue, address: c.receptionAddress, directions: c.receptionDirectionsUrl },
-  ]
-  const [selected, setSelected] = useState(1)
-  const venue = venues[selected]
-  const place = [venue.name, venue.address].map(part => part.trim()).filter(Boolean).join(', ')
-
+export function Attire() {
+  const { attire, attireNote, attireColors } = weddingConfig
   return (
-    <section className="venue" aria-labelledby="venue-title">
-      <h2 id="venue-title" className="section-title" data-split>Wedding Venue</h2>
-      <div className="venue__tabs" role="group" aria-label="Choose a venue" data-reveal>
-        {venues.map((option, index) => (
-          <button
-            key={option.key}
-            type="button"
-            className={index === selected ? 'is-active' : ''}
-            aria-pressed={index === selected}
-            onClick={() => setSelected(index)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-      <p className="venue__name">{display(venue.name)}</p>
-      {venue.address.trim() && <p className="venue__address">{venue.address.trim()}</p>}
-      {place ? (
-        <div className="venue__map" data-reveal>
-          <iframe
-            key={venue.key}
-            title={`Map of the ${venue.label.toLowerCase()} venue`}
-            src={mapUrl(place)}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
-      ) : <p className="venue__tba">Map {TBA.toLowerCase()}</p>}
-      {venue.directions.trim() && (
-        <a
-          className="text-link"
-          href={venue.directions.trim()}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Get directions to the ${venue.label.toLowerCase()}`}
-        >
-          <Navigation size={15} aria-hidden="true" /> Get directions
-        </a>
-      )}
-    </section>
-  )
-}
-
-export function DressCode() {
-  const { attire, attireColors } = weddingConfig
-  return (
-    <section className="dress-code" aria-labelledby="dress-title">
-      <h2 id="dress-title" className="section-title" data-split>Dress Code</h2>
-      <p data-reveal>{display(attire)}</p>
+    <Section id="attire" eyebrow="Attire" title="Dress Code">
+      <p className="lead" data-reveal>{display(attire)}</p>
+      {attireNote.trim() && attireColors.length > 0 && <p className="muted" data-reveal>{attireNote.trim()}</p>}
       {attireColors.length > 0 && (
-        <ul className="swatches" aria-label="Suggested colours" data-reveal="stagger">
+        <ul className="chips" aria-label="Suggested colours" data-reveal="stagger">
           {attireColors.map(swatch => (
             <li key={swatch.name}>
               <span style={{ background: swatch.color }} aria-hidden="true" />
@@ -240,42 +194,85 @@ export function DressCode() {
           ))}
         </ul>
       )}
-    </section>
+    </Section>
   )
 }
 
-const SCHEDULE_ICONS: Record<ScheduleIcon, typeof Heart> = {
-  arrival: Users,
-  ceremony: Church,
-  photos: Camera,
-  cocktails: GlassWater,
-  dinner: UtensilsCrossed,
-  toasts: Mic,
-  cake: Cake,
-  dance: Music,
-  sendoff: Car,
+export function Rsvp() {
+  const { rsvpUrl, rsvpBy } = weddingConfig
+  const by = parseDate(rsvpBy) ? formatDate(rsvpBy, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  return (
+    <Section id="rsvp" eyebrow="Kindly reply" title="RSVP" className="rsvp">
+      <div className="rsvp__floral" data-floral="right"><Floral kind="bouquet" flip="x" /></div>
+      <p className="lead" data-reveal>We would be honoured to celebrate with you.</p>
+      {by && <p className="muted" data-reveal>Kindly respond on or before <em>{by}</em>.</p>}
+      {rsvpUrl.trim() ? (
+        <a className="btn btn--primary" href={rsvpUrl.trim()} target="_blank" rel="noreferrer" data-magnetic="0.25" data-cursor="Reply" data-reveal>
+          Confirm attendance
+        </a>
+      ) : <p className="rsvp__soon" data-reveal>Our online reply card opens soon.</p>}
+    </Section>
+  )
 }
 
-export function Schedule() {
-  const { schedule } = weddingConfig
-  if (!schedule.length) return null
+/** A sealed note: breaking the seal unfolds the message. */
+export function Gifts() {
+  const [open, setOpen] = useState(false)
+  const message = weddingConfig.giftMessage.trim()
+  if (!message) return null
   return (
-    <section className="card card--wine schedule" aria-labelledby="schedule-title">
-      <div className="card__floral card__floral--top" data-sway="top"><Floral kind="branch" /></div>
-      <h2 id="schedule-title" className="card__title" data-split>Wedding Day Schedule</h2>
-      <ol className="timeline" data-timeline>
-        {schedule.map(item => {
-          const Icon = SCHEDULE_ICONS[item.icon] ?? Heart
-          return (
-            <li key={`${item.time}-${item.event}`}>
-              <span className="timeline__icon" aria-hidden="true"><Icon size={16} strokeWidth={1.5} /></span>
-              <time>{item.time}</time>
-              <span className="timeline__dot" aria-hidden="true" />
-              <span className="timeline__event">{item.event}</span>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
+    <Section id="gifts" eyebrow="Gifts" title="With Gratitude">
+      <div className={`note${open ? ' is-open' : ''}`} data-reveal>
+        <button
+          className="note__seal"
+          type="button"
+          aria-expanded={open}
+          aria-controls="gift-message"
+          aria-label={open ? 'Note opened' : 'Break the seal to read the note'}
+          data-cursor={open ? undefined : 'Open'}
+          onClick={() => setOpen(true)}
+          disabled={open}
+        >
+          <motion.span
+            animate={open ? { scale: [1, 1.12, 0.6], opacity: [1, 1, 0], rotate: [0, -8, 14] } : { scale: 1, opacity: 1, rotate: 0 }}
+            transition={{ duration: 0.7, ease: 'easeInOut' }}
+          >
+            <WaxSeal />
+          </motion.span>
+        </button>
+        {!open && <p className="note__hint">Break the seal</p>}
+        <div id="gift-message">
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                className="note__body"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                transition={{ height: { duration: 0.9, ease: [0.16, 1, 0.3, 1] }, opacity: { duration: 0.8, delay: 0.3 } }}
+              >
+                <p>{message}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+export function Footer() {
+  const { brideName, groomName, date, location } = weddingConfig
+  const [year, month, day] = date.split('-')
+  return (
+    <footer className="footer">
+      <GoldDust className="footer__dust" />
+      <div className="footer__inner" data-reveal="stagger">
+        <Crest className="footer__crest" />
+        <p className="footer__names">{brideName} <em>&amp;</em> {groomName}</p>
+        {parseDate(date) && <p className="footer__date">{day} · {month} · {year}</p>}
+        {location.trim() && <p className="footer__place">{location.trim()}</p>}
+        <p className="footer__thanks">We can't wait to celebrate with you.</p>
+      </div>
+    </footer>
   )
 }

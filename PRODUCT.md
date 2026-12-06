@@ -20,7 +20,7 @@ Deliver a personal wedding invitation that turns the act of opening an envelope 
 
 ## Operating Context
 
-Guests first encounter a sealed invitation card, open it by touch or keyboard, and then scroll through a Save the Date envelope, ceremony details, a photo gallery, reception details with countdown and calendar, venue map, dress code, schedule, guestbook, and a gift box.
+Guests first encounter a sealed invitation card, open it by touch or keyboard, and then scroll through an arched portrait, the invitation wording with countdown, ceremony and reception cards, the order of events, a gallery, calendar, dress code, RSVP, guestbook, and a gift note.
 
 ## Capabilities and Constraints
 
@@ -28,12 +28,12 @@ Guests first encounter a sealed invitation card, open it by touch or keyboard, a
 - All wedding details live in `src/weddingConfig.ts`.
 - Unknown schedule, location, and link values remain blank in configuration and display as “To be announced.”
 - Countdown, directions, and RSVP controls render only when their corresponding values exist.
-- A monogram card occupies the envelope's photo slot until a real photo path is configured, and returns if that photo fails to load. Floral sprigs are cut from the generated botanical illustration.
+- The botanical painting fills the arched portrait frame until a real photo path is configured, and returns if that photo fails to load. Floral sprigs are cut from the same painting.
 - Motion respects reduced-motion preferences; controls must work by keyboard.
 
 ## Brand Commitments
 
-The names are “Jessa” and “Mark”. The date, venues and schedule are sample values until confirmed. The invitation is formal, romantic, and tactile, grounded in deep burgundy, warm ivory, antique gold, elegant serif typography, and asymmetrical botanicals. The supplied screenshots and a screen recording of the Chungdoi minimalism dark-red demo set the section flow and mood; its artwork and photography are not reused.
+The names are “Jessa” and “Mark”. The date, venues and schedule are sample values until confirmed. The invitation is formal, romantic, and premium, like an engraved stationery suite: deep oxblood, warm ivory, antique gold hairlines, Cormorant Garamond with small tracked labels, and restrained botanicals. The supplied screenshots and a screen recording of the Chungdoi minimalism dark-red demo set the section flow and mood; its artwork and photography are not reused.
 
 ## Evidence on Hand
 

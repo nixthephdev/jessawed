@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Floral } from './Ornaments'
+import { Section } from './Sections'
 
 type Wish = { id: string; name: string; message: string; at: number }
 
@@ -15,8 +15,7 @@ function loadWishes(): Wish[] {
   }
 }
 
-const when = (at: number) =>
-  new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at)
+const when = (at: number) => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(at)
 
 /**
  * Guests leave a name and a wish. This static site has no server, so wishes are kept
@@ -38,22 +37,23 @@ export function Guestbook() {
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     if (!name.trim() || !message.trim()) return
-    setWishes(current => [{ id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name: name.trim(), message: message.trim(), at: Date.now() }, ...current])
+    const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
+    setWishes(current => [{ id, name: name.trim(), message: message.trim(), at: Date.now() }, ...current])
     setMessage('')
   }
 
   return (
-    <section className="guestbook" aria-labelledby="guestbook-title">
-      <div className="guestbook__floral" data-sway="left"><Floral kind="bouquet" /></div>
-      <form className="guestbook__card" onSubmit={submit} data-reveal>
-        <h2 id="guestbook-title" className="section-title">Guestbook</h2>
-        <label className="sr-only" htmlFor="wish-name">Your name</label>
-        <input id="wish-name" value={name} onChange={event => setName(event.target.value)} placeholder="Enter your name*" maxLength={60} required autoComplete="name" />
-        <label className="sr-only" htmlFor="wish-message">Your wishes</label>
-        <textarea id="wish-message" value={message} onChange={event => setMessage(event.target.value)} placeholder="Enter your wishes*" maxLength={400} rows={4} required />
-        <div className="guestbook__actions">
-          <button className="pill pill--wine" type="submit" data-magnetic="0.25">Send wishes</button>
+    <Section id="guestbook" eyebrow="Guestbook" title="Leave Your Wishes">
+      <form className="reply-card" onSubmit={submit} data-reveal>
+        <div className="field">
+          <input id="wish-name" value={name} onChange={event => setName(event.target.value)} placeholder=" " maxLength={60} required autoComplete="name" />
+          <label htmlFor="wish-name">Your name</label>
         </div>
+        <div className="field">
+          <textarea id="wish-message" value={message} onChange={event => setMessage(event.target.value)} placeholder=" " maxLength={400} rows={3} required />
+          <label htmlFor="wish-message">Your wishes</label>
+        </div>
+        <button className="btn btn--primary" type="submit" data-magnetic="0.2">Send wishes</button>
       </form>
 
       <ul className="wishes" aria-label="Wishes">
@@ -62,21 +62,20 @@ export function Guestbook() {
             <motion.li
               key={wish.id}
               layout
-              initial={{ opacity: 0, y: -16, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="wishes__head">
-                <strong>{wish.name}</strong>
-                <time>{when(wish.at)}</time>
-              </div>
-              <p>{wish.message}</p>
+              <blockquote>
+                <p>{wish.message}</p>
+                <footer><strong>{wish.name}</strong> <time>{when(wish.at)}</time></footer>
+              </blockquote>
             </motion.li>
           ))}
         </AnimatePresence>
       </ul>
-      {!wishes.length && <p className="wishes__empty">Be the first to leave your wishes for the couple.</p>}
-    </section>
+      {!wishes.length && <p className="muted wishes__empty">Be the first to leave a note for the couple.</p>}
+    </Section>
   )
 }

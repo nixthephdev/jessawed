@@ -111,3 +111,59 @@ export function icsUrl({ title, start, hours, location, details }: CalendarEvent
   ]
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
 }
+
+// ── Words, for classic invitation wording ──
+
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+const ORDINALS = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth']
+
+/** 0–99 in words: 27 → "twenty-seven". */
+export function numberWords(n: number): string {
+  if (n < 20) return ONES[n]
+  const tens = TENS[Math.floor(n / 10)]
+  return n % 10 ? `${tens}-${ONES[n % 10]}` : tens
+}
+
+/** 1–99 as an ordinal in words: 19 → "nineteenth", 21 → "twenty-first". */
+export function ordinalWords(n: number): string {
+  if (n < 20) return ORDINALS[n]
+  const tens = TENS[Math.floor(n / 10)]
+  return n % 10 ? `${tens}-${ORDINALS[n % 10]}` : tens.replace(/y$/, 'ieth')
+}
+
+/** A year in words: 2027 → "two thousand and twenty-seven" (2000–2099; other years stay numeric). */
+export function yearWords(year: number) {
+  if (year < 2000 || year > 2099) return String(year)
+  const rest = year - 2000
+  return rest ? `two thousand and ${numberWords(rest)}` : 'two thousand'
+}
+
+/** "3:00 PM" → "three o'clock in the afternoon"; "6:30 PM" → "half past six in the evening". */
+export function timeInWords(time: string) {
+  const total = parseTime(time)
+  if (total === null) return ''
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
+  if (hours === 12 && minutes === 0) return 'twelve noon'
+  if (hours === 0 && minutes === 0) return 'midnight'
+  const period = hours < 12 ? 'in the morning' : hours < 17 ? 'in the afternoon' : 'in the evening'
+  const word = (h: number) => numberWords(h % 12 || 12)
+  let phrase: string
+  if (minutes === 0) phrase = `${word(hours)} o'clock`
+  else if (minutes === 15) phrase = `quarter past ${word(hours)}`
+  else if (minutes === 30) phrase = `half past ${word(hours)}`
+  else if (minutes === 45) phrase = `quarter to ${word(hours + 1)}`
+  else phrase = `${word(hours)} ${minutes < 10 ? `oh ${numberWords(minutes)}` : numberWords(minutes)}`
+  return `${phrase} ${period}`
+}
+
+/** "Saturday, the nineteenth of June" for a wedding date. */
+export function dateInWords(date: string) {
+  const parsed = parseDate(date)
+  if (!parsed) return null
+  return {
+    day: `${formatDate(date, { weekday: 'long' })}, the ${ordinalWords(parsed.getUTCDate())} of ${formatDate(date, { month: 'long' })}`,
+    year: yearWords(parsed.getUTCFullYear()),
+  }
+}

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { motion, useIsPresent, useReducedMotion, useSpring } from 'motion/react'
 import { weddingConfig } from '../weddingConfig'
-import { formatDate } from '../lib/dates'
+import { parseDate } from '../lib/dates'
 import { finePointer } from '../motion/gsap'
-import { HeartRain } from '../motion/HeartRain'
-import { Floral, HeartBurst, HeartIcon } from './Ornaments'
+import { GoldDust } from '../motion/GoldDust'
+import { Crest, Floral, Rule } from './Ornaments'
 import { Letters } from './Letters'
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const
@@ -13,16 +13,18 @@ const EASE_IN_OUT = [0.76, 0, 0.24, 1] as const
 type CoverProps = { onStart: () => void; onOpen: () => void; onRevealed: () => void }
 
 /**
- * The sealed card guests see first. Opening it pulses the heart seal, parts the flowers,
- * lifts the card away in a soft blur and throws a handful of hearts before the page appears.
+ * The sealed card guests see first. Opening it passes a sweep of light across the foil,
+ * then lifts the card away before the invitation appears.
  */
 export function Cover({ onStart, onOpen, onRevealed }: CoverProps) {
   const reduceMotion = useReducedMotion()
   const isPresent = useIsPresent() // false while fading out: let taps reach the invitation beneath
   const [opening, setOpening] = useState(false)
-  const tiltX = useSpring(0, { stiffness: 120, damping: 16 })
-  const tiltY = useSpring(0, { stiffness: 120, damping: 16 })
-  const date = formatDate(weddingConfig.date, { month: 'long', day: 'numeric', year: 'numeric' })
+  const tiltX = useSpring(0, { stiffness: 90, damping: 18 })
+  const tiltY = useSpring(0, { stiffness: 90, damping: 18 })
+  const { brideName, groomName, date, location } = weddingConfig
+  const [year, month, day] = date.split('-')
+  const numericDate = parseDate(date) ? `${day} · ${month} · ${year}` : ''
 
   const handleOpen = () => {
     if (opening) return
@@ -38,12 +40,18 @@ export function Cover({ onStart, onOpen, onRevealed }: CoverProps) {
     setOpening(true)
   }
 
-  // Mouse users: the card leans gently toward the pointer.
+  // Mouse users: the card turns very slightly toward the pointer, like paper in hand.
   const handlePointerMove = (event: React.PointerEvent) => {
     if (opening || reduceMotion || event.pointerType !== 'mouse' || !finePointer()) return
-    tiltY.set((event.clientX / window.innerWidth - 0.5) * 10)
-    tiltX.set((event.clientY / window.innerHeight - 0.5) * -8)
+    tiltY.set((event.clientX / window.innerWidth - 0.5) * 6)
+    tiltX.set((event.clientY / window.innerHeight - 0.5) * -5)
   }
+
+  const rise = (delay: number) => ({
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 1.4, delay, ease: EASE_OUT },
+  })
 
   return (
     <motion.section
@@ -53,82 +61,56 @@ export function Cover({ onStart, onOpen, onRevealed }: CoverProps) {
       onPointerMove={handlePointerMove}
       onPointerLeave={() => { tiltX.set(0); tiltY.set(0) }}
       exit={{ opacity: 0 }}
-      transition={{ duration: reduceMotion ? 0.15 : 0.7, ease: EASE_IN_OUT }}
+      transition={{ duration: reduceMotion ? 0.15 : 0.9, ease: EASE_IN_OUT }}
     >
-      <HeartRain className="cover__hearts" />
+      <GoldDust className="cover__dust" />
       <div className="cover__stage">
-        <motion.div
-          className="cover-card"
+        <motion.article
+          className={`invite-card${opening ? ' is-opening' : ''}`}
           style={{ rotateX: tiltX, rotateY: tiltY }}
-          initial={{ opacity: 0, y: 36, scale: 0.94 }}
+          initial={{ opacity: 0, y: 28, scale: 0.97 }}
           animate={opening
-            ? { opacity: [1, 1, 0], y: ['0vh', '2vh', '-75vh'], scale: [1, 1.02, 0.9], filter: ['blur(0px)', 'blur(0px)', 'blur(10px)'] }
-            : { opacity: 1, y: '0vh', scale: 1, filter: 'blur(0px)' }}
+            ? { opacity: [1, 1, 0], y: [0, -6, -90], scale: [1, 1.015, 1.04], filter: ['blur(0px)', 'blur(0px)', 'blur(8px)'] }
+            : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
           transition={opening
-            ? { duration: 1.25, delay: 0.45, ease: EASE_IN_OUT, times: [0, 0.25, 1] }
-            : { duration: 1.2, ease: EASE_OUT }}
+            ? { duration: 1.5, delay: 0.55, ease: EASE_IN_OUT, times: [0, 0.3, 1] }
+            : { duration: 1.6, ease: EASE_OUT }}
           onAnimationComplete={() => { if (opening) onRevealed() }}
         >
-          <motion.div
-            className="cover-card__floral cover-card__floral--left"
-            animate={opening ? { x: -60, opacity: 0, filter: 'blur(6px)' } : { x: 0, opacity: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.9, delay: opening ? 0.2 : 0, ease: EASE_OUT }}
-          >
-            <Floral kind="branch" />
-          </motion.div>
-          <motion.div
-            className="cover-card__floral cover-card__floral--right"
-            animate={opening ? { x: 60, opacity: 0, filter: 'blur(6px)' } : { x: 0, opacity: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.9, delay: opening ? 0.2 : 0, ease: EASE_OUT }}
-          >
-            <Floral kind="branch" flip />
-          </motion.div>
+          <div className="invite-card__floral invite-card__floral--top" aria-hidden="true"><Floral kind="branch" flip="x" /></div>
+          <div className="invite-card__floral invite-card__floral--bottom" aria-hidden="true"><Floral kind="branch" flip="y" /></div>
 
-          <motion.span
-            className={`cover-card__seal${opening ? ' is-opening' : ''}`}
-            initial={{ scale: 0, rotate: -40 }}
-            animate={opening ? { scale: [1, 1.25, 1], rotate: 0 } : { scale: 1, rotate: 0 }}
-            transition={opening ? { duration: 0.5, ease: 'easeOut' } : { duration: 0.9, delay: 0.3, ease: EASE_OUT }}
-          >
-            <HeartIcon />
-          </motion.span>
-
+          <motion.div {...rise(0.3)}><Crest className="invite-card__crest" /></motion.div>
+          <motion.p className="eyebrow" {...rise(0.5)}>The wedding of</motion.p>
           <motion.h1
             id="cover-title"
             initial="hidden"
             animate="show"
-            variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.45 } } }}
+            variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.6 } } }}
           >
-            <span><Letters text={weddingConfig.brideName} /></span>
-            <motion.em variants={{ hidden: { opacity: 0, scale: 0.4 }, show: { opacity: 1, scale: 1, transition: { duration: 0.8 } } }}>
-              &amp;
-            </motion.em>
-            <span><Letters text={weddingConfig.groomName} /></span>
+            <span><Letters text={brideName} /></span>
+            <motion.em variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 1.2 } } }}>&amp;</motion.em>
+            <span><Letters text={groomName} /></span>
           </motion.h1>
-
-          <motion.div
-            className="cover-card__details"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 1 }}
-          >
-            <span className="ornament-rule" aria-hidden="true"><i /></span>
-            {date && <p className="cover-card__date">{date}</p>}
-            <p className="cover-card__note">Cordially invite you</p>
+          <motion.div className="invite-card__meta" {...rise(1.1)}>
+            <Rule />
+            {numericDate && <p className="invite-card__date">{numericDate}</p>}
+            {location.trim() && <p className="invite-card__place">{location.trim()}</p>}
+          </motion.div>
+          <motion.div {...rise(1.35)}>
             <button
-              className="pill pill--wine cover-card__open"
+              className="btn btn--primary"
               type="button"
-              data-magnetic="0.3"
+              data-magnetic="0.25"
               data-cursor="Open"
               aria-label="Open invitation"
               onClick={handleOpen}
               disabled={opening}
             >
-              {opening ? 'Opening…' : 'Open'}
+              {opening ? 'Opening' : 'Open invitation'}
             </button>
           </motion.div>
-        </motion.div>
-        {opening && <HeartBurst delay={0.4} />}
+        </motion.article>
       </div>
     </motion.section>
   )

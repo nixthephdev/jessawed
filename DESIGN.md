@@ -3,59 +3,50 @@ status: built
 surface: wedding-invitation
 ---
 
-# Jessa Wedding Invitation — Design System
+# Jessa & Mark Wedding Invitation — Design System
 
 ## Visual idea
 
-A sealed oxblood letter gives way to an ivory keepsake. The design’s single expressive move is the envelope-opening ritual; the invitation itself becomes quiet, typographic, and easy to read.
+An engraved stationery suite. A sealed ivory card on oxblood opens onto an arched portrait, then the invitation reads like printed cards laid out in order: the invitation, ceremony and reception cards, the order of events, a reply card. Restraint is the point: one display family, gold only as hairlines and foil, florals in two places, slow motion.
+
+Redesigned in December 2026 after the client found the first build (modelled on a template recording) not premium enough: the stacked burgundy boxes, falling hearts, cartoon gift box and three competing fonts were removed.
 
 ## Color
 
-- Oxblood `#4D0718`: cover, primary action, strong ink
-- Wine `#6E1028`: envelope planes and pressed states
-- Warm ivory `#F4EBDD`: paper ground
-- Pale parchment `#E9D8C2`: secondary paper and borders
-- Antique gold `#B58A42`: rules, seal, small accents
-- Olive ink `#48513A`: botanical-adjacent secondary detail
+- Oxblood `#3B0B17` (deep `#24060E`): cover, hero panel, order of events, footer, filled buttons
+- Paper `#F6F0E6` and card stock `#FBF8F2`: page and stationery panels
+- Ink `#36171D`, soft ink `#57373A`, muted `#876A60`: text
+- Gold `#A8843F` (dark `#8D6A2F`, light `#D8BE85`): hairlines, labels, foil gradient on the crest
 
 ## Type
 
-- Italiana 400: names, large dates and numerals
-- Libre Caslon Text 400/italic/700: body copy, labels, and bold uppercase section titles
-- Pinyon Script 400: small script accents (ampersands, “Cordially invite you”, calendar month)
+- Cormorant Garamond 300/400/500 with italics: names, titles, body, numerals. Light weight for display; italic for times, places and asides.
+- Jost 500, 0.54–0.72rem with 0.24–0.38em tracking, uppercase: labels, dates in numerals, buttons.
+- No script face; the ampersand is Cormorant italic in gold.
+
+## Components
+
+- Section header: Jost label, light Cormorant title, hairline rule with a small diamond. Every section uses it.
+- Stationery panel: card stock with a 1px gold border and an inset hairline 8px inside (event cards, calendar, reply card, gift note).
+- Buttons: square, tracked caps. Primary is oxblood with a fine inner gold rule; ghost is a gold hairline outline.
+- Crest: monogram in a double ring held by generated laurel branches, gold foil gradient (`Crest` in src/components/Ornaments.tsx).
+- Arch: the portrait in a round-topped window with a double gold outline.
 
 ## Layout
 
-Mobile-first, centered reading column with a framed botanical plate offset on wider screens. Square paper edges and fine rules organize the invitation and schedule.
+Mobile-first single column. From 1024px the hero becomes a pinned oxblood panel on the left half while the suite scrolls on the right. A translucent top bar (monogram, RSVP) sticks to the top of the scrolling column with a gold progress hairline.
 
 ## Interaction
 
-Rebuilt in December 2026 to follow the section flow of the client's reference recording, drawn with this project's own artwork.
-
-- Cover: hearts drift over oxblood; an ivory card with floral corners, heart seal, names and an Open button. Opening pulses the seal, parts the flowers, lifts the card away in a blur and throws a burst of hearts.
-- Save the Date: a CSS envelope with an opened flap, a tilted photo (or monogram card) rising from the pocket, flowers beside it and a gold wax seal pressing down; names rise letter by letter over a faint church sketch.
-- Burgundy cards (ceremony, reception, schedule) lift into place; florals grow from their stems and sway with the scroll; the welcome line brightens word by word.
-- Gallery: a 3D coverflow with arrows, swipe, keyboard and gentle autoplay while in view.
-- Reception: rolling countdown digits, a month calendar with a beating heart on the date, Google and .ics calendar links.
-- Venue map with ceremony/reception toggle, dress code swatches, a timeline whose line draws down as entries arrive, a guestbook, and a gift box whose lid flies off to reveal the message.
+- Cover: drifting gold dust; the card leans slightly toward a mouse. Opening sweeps light across the card and lifts it away in a blur.
+- Hero: the arch unveils from the bottom while the image settles, then the names rise letter by letter.
+- Scroll: headings rise line by line, content fades up out of a soft blur, florals grow from the page edge they are anchored to, the order of events arrives row by row. Countdown digits ease in.
+- Gallery: native scroll-snap strip with arrows, keyboard and a progress line.
+- Gift note: breaking the wax seal unfolds the message.
 - Desktop extras: gold cursor ring with labels and magnetic buttons.
 
 Reduced motion skips every scripted effect and keeps short crossfades. Focus moves to the invitation once the cover is gone. Markup opts into scroll effects with data attributes; see src/motion/useInvitationMotion.ts.
 
 ## Assets
 
-`public/assets/botanical-placeholder.png` was created with the built-in image generator for this invitation. `public/assets/florals/branch.png`, `bouquet.png` and `spray.png` are transparent sprigs cut from it with an ffmpeg colour key (paper `#EDD8BE`). Cuts run through stems, which fade out; the bouquet's left side is the painting's own edge and sits flush with the page edge; the gallery frames details of it until real photos are added.
-
-Artwork generation prompt:
-
-> Use case: illustration-story
-> Asset type: portrait-frame placeholder for a formal wedding invitation website
-> Primary request: an original vertical botanical still life, elegant and romantic, featuring a sweeping asymmetrical arrangement of deep burgundy ranunculus, wine-red hellebore, slender olive leaves, tiny ivory blossoms, and a few antique-gold dried stems
-> Scene/backdrop: warm ivory handmade paper with subtle natural fibers, no frame
-> Style/medium: refined gouache and botanical engraving hybrid, detailed real illustration with restrained painterly texture, sophisticated editorial stationery artwork, not clip art
-> Composition/framing: portrait 4:5; botanical mass rises from lower left and arcs toward upper right; generous calm negative space through the center-right; all flowers fully inside frame
-> Lighting/mood: soft museum-paper warmth, formal, intimate, timeless
-> Color palette: deep burgundy, oxblood, muted olive, warm ivory, antique gold
-> Materials/textures: pressed petals, fine engraved veins, subtle paper tooth
-> Constraints: no people, no text, no letters, no monogram, no border, no watermark; seamless single artwork suitable behind a website portrait frame
-> Avoid: photorealistic wedding bouquet photography, pink pastels, bright green, modern vector clip art, watercolor splashes, busy all-over pattern
+`public/assets/botanical-placeholder.png` was created with the built-in image generator for this invitation and fills the arch until a photo is set; the gallery frames details of it until real photos are added. `public/assets/florals/branch.png` and `bouquet.png` are transparent sprigs cut from it with an ffmpeg colour key (paper `#EDD8BE`). Cuts run through stems, which fade out; the bouquet's left side is the painting's own edge and sits flush with a page edge.

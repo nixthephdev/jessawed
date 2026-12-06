@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { weddingConfig } from './weddingConfig'
-import { parseTime, weddingInstant } from './lib/dates'
+import { dateInWords, ordinalWords, parseTime, timeInWords, weddingInstant, yearWords } from './lib/dates'
 
 const defaults = structuredClone(weddingConfig)
 beforeEach(() => {
@@ -13,15 +13,18 @@ afterEach(() => Object.assign(weddingConfig, structuredClone(defaults)))
 
 async function openInvitation() {
   await userEvent.click(screen.getByRole('button', { name: /open invitation/i }))
-  return screen.findByRole('main', { name: /wedding invitation/i }, { timeout: 3000 })
+  return screen.findByRole('main', { name: /wedding invitation/i }, { timeout: 3500 })
 }
 
 function clearDetails() {
   Object.assign(weddingConfig, {
-    date: '', timezone: '', ceremonyTime: '', ceremonyVenue: '', ceremonyAddress: '', ceremonyDirectionsUrl: '',
-    receptionTime: '', receptionVenue: '', receptionAddress: '', receptionDirectionsUrl: '', attire: '', rsvpUrl: '',
+    date: '', timezone: '', location: '', ceremonyTime: '', ceremonyVenue: '', ceremonyAddress: '', ceremonyDirectionsUrl: '',
+    receptionTime: '', receptionVenue: '', receptionAddress: '', receptionDirectionsUrl: '', attire: '', rsvpUrl: '', rsvpBy: '',
   })
 }
+
+const galleryCount = (text: string) => (_: string, element: Element | null) =>
+  Boolean(element?.classList.contains('strip__count') && element.textContent === text)
 
 describe('wedding invitation', () => {
   it('opens from the native button with keyboard activation', async () => {
@@ -34,9 +37,17 @@ describe('wedding invitation', () => {
     await user.keyboard('{Enter}')
     await waitFor(() => {
       expect(screen.getByRole('main', { name: /wedding invitation/i })).toHaveFocus()
-    }, { timeout: 3000 })
-    expect(screen.getByText(/save the date/i)).toBeInTheDocument()
+    }, { timeout: 3500 })
     expect(screen.getByRole('heading', { name: /jessa and mark/i })).toBeInTheDocument()
+  })
+
+  it('spells out the invitation like engraved stationery', async () => {
+    render(<App />)
+    await openInvitation()
+    expect(screen.getByText('Together with their families')).toBeInTheDocument()
+    expect(screen.getByText('Saturday, the nineteenth of June')).toBeInTheDocument()
+    expect(screen.getByText('two thousand and twenty-seven')).toBeInTheDocument()
+    expect(screen.getByText("at three o'clock in the afternoon")).toBeInTheDocument()
   })
 
   it('shows unconfirmed details without rendering unavailable actions', async () => {
@@ -49,15 +60,16 @@ describe('wedding invitation', () => {
     expect(screen.queryByRole('link', { name: /google calendar/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: /wedding countdown/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText(/online reply card opens soon/i)).toBeInTheDocument()
   })
 
-  it('tucks a monogram card into the envelope until a photo is configured', async () => {
+  it('frames the botanical painting in the arch until a photo is configured', async () => {
     render(<App />)
     await openInvitation()
-    expect(screen.getByRole('img', { name: /monogram of jessa and mark/i })).toBeInTheDocument()
+    expect(screen.getByAltText(/burgundy ranunculus and hellebores/i)).toHaveAttribute('src', '/assets/botanical-placeholder.png')
   })
 
-  it('shows a configured photo and falls back to the monogram on error', async () => {
+  it('shows a configured photo and falls back to the painting on error', async () => {
     weddingConfig.photoPath = '/photos/couple.jpg'
     render(<App />)
     await openInvitation()
@@ -65,7 +77,7 @@ describe('wedding invitation', () => {
     expect(photo).toHaveAttribute('src', '/photos/couple.jpg')
     expect(photo).toHaveStyle({ objectPosition: '50% 38%' })
     fireEvent.error(photo)
-    expect(screen.getByRole('img', { name: /monogram of jessa and mark/i })).toBeInTheDocument()
+    expect(screen.getByAltText(/burgundy ranunculus and hellebores/i)).toHaveAttribute('src', '/assets/botanical-placeholder.png')
   })
 
   it('counts down to the ceremony in the wedding timezone and marks the calendar', async () => {
@@ -75,7 +87,7 @@ describe('wedding invitation', () => {
       Object.assign(weddingConfig, { date: '2027-06-21', timezone: 'Asia/Singapore', ceremonyTime: '3:00 PM', rsvpUrl: 'https://example.com/rsvp' })
       render(<App />)
       await openInvitation()
-      expect(screen.getByRole('region', { name: /wedding countdown/i })).toHaveTextContent('01Days15Hours00Min00Sec')
+      expect(screen.getByRole('region', { name: /wedding countdown/i })).toHaveTextContent('01Days15Hours00Minutes00Seconds')
       const calendar = screen.getByRole('table', { name: /june 2027/i })
       expect(within(calendar).getByText('21').closest('td')).toHaveAttribute('aria-current', 'date')
       expect(screen.getByRole('link', { name: /confirm attendance/i })).toHaveAttribute('href', 'https://example.com/rsvp')
@@ -85,49 +97,43 @@ describe('wedding invitation', () => {
     }
   })
 
-  it('links directions for whichever venue is selected', async () => {
-    const user = userEvent.setup()
+  it('links directions to both venues', async () => {
     render(<App />)
     await openInvitation()
-    expect(screen.getByRole('link', { name: /directions to the reception/i })).toHaveAttribute('href', weddingConfig.receptionDirectionsUrl)
-    await user.click(screen.getByRole('button', { name: 'Ceremony' }))
     expect(screen.getByRole('link', { name: /directions to the ceremony/i })).toHaveAttribute('href', weddingConfig.ceremonyDirectionsUrl)
-    expect(screen.getByTitle(/map of the ceremony venue/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /directions to the reception/i })).toHaveAttribute('href', weddingConfig.receptionDirectionsUrl)
   })
 
   it('steps through the gallery', async () => {
     const user = userEvent.setup()
     render(<App />)
     await openInvitation()
-    expect(screen.getByText('1 / 6')).toBeInTheDocument()
+    expect(screen.getByText(galleryCount('01 / 06'))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /previous photo/i })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: /next photo/i }))
-    expect(screen.getByText('2 / 6')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /previous photo/i }))
-    await user.click(screen.getByRole('button', { name: /previous photo/i }))
-    expect(screen.getByText('6 / 6')).toBeInTheDocument()
+    expect(screen.getByText(galleryCount('02 / 06'))).toBeInTheDocument()
   })
 
   it('adds a guestbook wish and keeps it for the next visit', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<App />)
     await openInvitation()
-    await user.type(screen.getByLabelText(/your name/i), 'Tita Rose')
-    await user.type(screen.getByLabelText(/your wishes/i), 'Congratulations to you both!')
+    await user.type(screen.getByLabelText('Your name'), 'Tita Rose')
+    await user.type(screen.getByLabelText('Your wishes'), 'Congratulations to you both!')
     await user.click(screen.getByRole('button', { name: /send wishes/i }))
-    const wishes = screen.getByRole('list', { name: /wishes/i })
-    expect(within(wishes).getByText('Tita Rose')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: /wishes/i })).getByText('Tita Rose')).toBeInTheDocument()
     unmount()
     render(<App />)
     await openInvitation()
     expect(screen.getByText('Congratulations to you both!')).toBeInTheDocument()
   })
 
-  it('opens the gift box to reveal the message', async () => {
+  it('breaks the seal on the gift note to reveal the message', async () => {
     const user = userEvent.setup()
     render(<App />)
     await openInvitation()
     expect(screen.queryByText(/greatest gift/i)).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /open the gift box/i }))
+    await user.click(screen.getByRole('button', { name: /break the seal/i }))
     expect(await screen.findByText(/greatest gift/i)).toBeInTheDocument()
   })
 })
@@ -143,5 +149,16 @@ describe('date helpers', () => {
   it('places the ceremony time in the venue timezone', () => {
     expect(weddingInstant('2027-06-19', 'Asia/Manila', '3:00 PM')).toBe(Date.parse('2027-06-19T07:00:00Z'))
     expect(weddingInstant('2027-06-19', '', '3:00 PM')).toBeNull()
+  })
+
+  it('writes dates and times in words', () => {
+    expect(timeInWords('3:00 PM')).toBe("three o'clock in the afternoon")
+    expect(timeInWords('6:30 PM')).toBe('half past six in the evening')
+    expect(timeInWords('10:45 AM')).toBe('quarter to eleven in the morning')
+    expect(timeInWords('12:00 PM')).toBe('twelve noon')
+    expect(ordinalWords(21)).toBe('twenty-first')
+    expect(ordinalWords(30)).toBe('thirtieth')
+    expect(yearWords(2027)).toBe('two thousand and twenty-seven')
+    expect(dateInWords('2027-06-19')).toEqual({ day: 'Saturday, the nineteenth of June', year: 'two thousand and twenty-seven' })
   })
 })

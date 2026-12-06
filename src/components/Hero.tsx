@@ -1,70 +1,50 @@
 import { useState } from 'react'
 import { weddingConfig } from '../weddingConfig'
-import { formatDate, parseDate } from '../lib/dates'
-import { ChurchSketch, Floral, WaxSeal } from './Ornaments'
+import { formatDate } from '../lib/dates'
+import { GoldDust } from '../motion/GoldDust'
 
-export const initial = (name: string) => name.replace(/^\[/, '').trim().charAt(0).toUpperCase()
+const ARTWORK = '/assets/botanical-placeholder.png'
 
-/** The photo tucked into the envelope: the couple's portrait, or a monogram card until one is set. */
-function EnvelopePhoto() {
+/** The couple's portrait in an arched frame; the botanical painting until a photo is set. */
+function ArchPortrait() {
   const [failed, setFailed] = useState(false)
-  const path = weddingConfig.photoPath.trim()
-  const { brideName, groomName, date, photoFocalPoint } = weddingConfig
-  const [year, month, day] = date.split('-')
-  const shortDate = parseDate(date) ? `${month} · ${day} · ${year}` : ''
-
-  if (path && !failed) {
-    return (
-      <figure className="envelope__photo" data-hero="photo">
-        <img
-          src={path}
-          alt={`${brideName} and ${groomName}`}
-          style={{ objectPosition: `${photoFocalPoint.x}% ${photoFocalPoint.y}%` }}
-          onError={() => setFailed(true)}
-        />
-      </figure>
-    )
-  }
-
+  const { photoPath, brideName, groomName, photoFocalPoint } = weddingConfig
+  const hasPhoto = Boolean(photoPath.trim()) && !failed
   return (
-    <figure className="envelope__photo envelope__photo--monogram" data-hero="photo">
-      <div className="monogram-card" role="img" aria-label={`Monogram of ${brideName} and ${groomName}`}>
-        <span className="monogram-card__kicker">We're getting married</span>
-        <span className="monogram-card__letters">
-          {initial(brideName)}<i>&amp;</i>{initial(groomName)}
-        </span>
-        {shortDate && <span className="monogram-card__date">{shortDate}</span>}
+    <figure className="arch" data-hero="arch">
+      <span className="arch__frame" aria-hidden="true" />
+      <div className="arch__window">
+        <img
+          src={hasPhoto ? photoPath.trim() : ARTWORK}
+          alt={hasPhoto ? `${brideName} and ${groomName}` : 'Burgundy ranunculus and hellebores painted on ivory paper'}
+          style={{ objectPosition: hasPhoto ? `${photoFocalPoint.x}% ${photoFocalPoint.y}%` : '30% 50%' }}
+          onError={() => setFailed(true)}
+          data-hero="photo"
+        />
       </div>
     </figure>
   )
 }
 
 export function Hero() {
-  const { brideName, groomName, date } = weddingConfig
-  const longDate = formatDate(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  const { brideName, groomName, date, location } = weddingConfig
+  const longDate = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
     <header className="hero">
-      <ChurchSketch className="hero__sketch" />
-      <p className="eyebrow" data-hero="eyebrow">Save the date</p>
-
-      <div className="envelope" data-hero="envelope">
-        <div className="envelope__flap" />
-        <div className="envelope__back" />
-        <EnvelopePhoto />
-        <div className="envelope__flowers" data-hero="flowers">
-          <Floral kind="spray" />
-        </div>
-        <div className="envelope__pocket" />
-        <WaxSeal className="envelope__seal" />
+      <GoldDust className="hero__dust" />
+      <div className="hero__inner">
+        <p className="eyebrow eyebrow--light" data-hero="eyebrow">Save the date</p>
+        <ArchPortrait />
+        <h2 className="hero__names" aria-label={`${brideName} and ${groomName}`}>
+          <span>{brideName}</span>
+          <em aria-hidden="true">&amp;</em>
+          <span>{groomName}</span>
+        </h2>
+        {longDate && <p className="hero__date" data-hero="meta">{longDate}</p>}
+        {location.trim() && <p className="hero__place" data-hero="meta">{location.trim()}</p>}
       </div>
-
-      <h2 className="hero__names" aria-label={`${brideName} and ${groomName}`}>
-        <span>{brideName}</span>
-        <em aria-hidden="true">&amp;</em>
-        <span>{groomName}</span>
-      </h2>
-      {longDate && <p className="hero__date">{longDate}</p>}
+      <span className="scroll-cue" aria-hidden="true"><i /></span>
     </header>
   )
 }

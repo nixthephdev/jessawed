@@ -20,29 +20,27 @@ npm run preview
 
 ## Update wedding details
 
-Edit only `src/weddingConfig.ts`. It contains both names, parents' names, wedding date, timezone, ceremony and reception details, directions links, attire and colour swatches, the day's schedule, gallery photos, RSVP link, gift message, music, photo path, and focal point.
+Edit only `src/weddingConfig.ts`. It holds the names, host line and invitation wording, date, timezone, location, ceremony and reception details, directions links, attire and colour swatches, the order of events, gallery photos, RSVP link and reply-by date, gift message, music, and the couple photo.
 
 **The date, venues, times and schedule in it now are sample values** for previewing the design. Replace them before sharing the link.
 
+- Use `YYYY-MM-DD` for dates and write times as guests read them, e.g. `3:00 PM`. The invitation spells the date and ceremony time out in words (“Saturday, the nineteenth of June … at three o'clock in the afternoon”).
 - Leave an unconfirmed text field blank to show “To be announced.”
-- The countdown, calendar and Add to Calendar links appear when a valid `date` and IANA `timezone` are set. The countdown runs to `ceremonyTime` (or midnight if no time is set) in the venue’s timezone, for example `Asia/Manila`.
-- The venue map embeds Google Maps for the venue name and address; guests can switch between ceremony and reception.
-- Each directions button appears only when its matching URL is filled.
-- The Confirm Attendance button appears only when `rsvpUrl` is filled, for example with a Google Form link.
-- `welcomeMessage` is the line on the ceremony card that lights up word by word as guests scroll.
-- `schedule` lists the day's timeline; each entry's `icon` is one of arrival, ceremony, photos, cocktails, dinner, toasts, cake, dance, sendoff. An empty list hides the section.
-- `gallery` lists photos for the 3D carousel (put the files in `public/photos/`). While empty, it shows details of the botanical artwork.
-- `giftMessage` is revealed when guests open the gift box. Clear it to hide the section.
+- The countdown, calendar and Add to Calendar buttons appear when a valid `date` and IANA `timezone` are set. The countdown runs to `ceremonyTime` in the venue’s timezone, for example `Asia/Manila`.
+- Each Directions link appears only when its matching URL is filled.
+- The Confirm Attendance button appears only when `rsvpUrl` is filled, for example with a Google Form link; until then the RSVP section says the reply card opens soon. `rsvpBy` sets the reply-by date.
+- `schedule` lists the order of events. An empty list hides the section.
+- `gallery` lists photos for the swipeable gallery (put the files in `public/photos/`). While empty, it shows details of the botanical artwork.
+- `giftMessage` appears when guests break the wax seal on the gift note. Clear it to hide the section.
 - The guestbook has no server: wishes are saved only in each guest's own browser. Connect a form or database service before relying on it to collect wishes.
-- Use `YYYY-MM-DD` for the date.
 
 ## Add the real couple photo
 
-1. Place the image in `public/photos/`, for example `public/photos/jessa-and-groom.jpg`.
-2. Set `photoPath` to `/photos/jessa-and-groom.jpg` in `src/weddingConfig.ts`.
-3. Adjust `photoFocalPoint` from `0` to `100`. `x` moves left/right and `y` moves up/down. For example, `{ x: 50, y: 30 }` keeps faces near the upper center on mobile.
+1. Place the image in `public/photos/`, for example `public/photos/jessa-and-mark.jpg`.
+2. Set `photoPath` to `/photos/jessa-and-mark.jpg` in `src/weddingConfig.ts`.
+3. Adjust `photoFocalPoint` from `0` to `100`. `x` moves left/right and `y` moves up/down. For example, `{ x: 50, y: 30 }` keeps faces near the top of the arch.
 
-The photo appears tucked into the envelope under “Save the date”. If the path is empty or the image cannot load, a monogram card takes its place.
+The photo fills the arched frame under “Save the date” (a portrait photo works best). If the path is empty or the image cannot load, the botanical painting takes its place.
 
 ## Change the music
 
