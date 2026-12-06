@@ -26,6 +26,7 @@ Edit only `src/weddingConfig.ts`. It contains both names, wedding date, timezone
 - The countdown appears when a valid `date` and IANA `timezone` are set. It counts down to midnight on the wedding date in the venue’s timezone, for example `Asia/Singapore`.
 - Each directions button appears only when its matching URL is filled.
 - The RSVP button appears only when `rsvpUrl` is filled.
+- `welcomeMessage` is the short line that lights up word by word as guests scroll. Clear it to hide that section.
 - Use `YYYY-MM-DD` for the date.
 
 ## Add the real couple photo
