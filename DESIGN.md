@@ -20,8 +20,9 @@ A sealed oxblood letter gives way to an ivory keepsake. The design’s single ex
 
 ## Type
 
-- Italiana 400: names and ceremonial headings
-- Libre Caslon Text 400/italic: body copy, dates, labels, and detail text
+- Italiana 400: names, large dates and numerals
+- Libre Caslon Text 400/italic/700: body copy, labels, and bold uppercase section titles
+- Pinyon Script 400: small script accents (ampersands, “Cordially invite you”, calendar month)
 
 ## Layout
 
@@ -29,18 +30,21 @@ Mobile-first, centered reading column with a framed botanical plate offset on wi
 
 ## Interaction
 
-The client asked for the invitation to feel interactive throughout (December 2026), so motion now carries past the envelope while reading stays calm.
+Rebuilt in December 2026 to follow the section flow of the client's reference recording, drawn with this project's own artwork.
 
-- Cover: names rise letter by letter, gold dust drifts, the envelope floats and leans toward the mouse, and a ring pulses around the seal.
-- Opening: the seal pops, the flap rotates, the card rises, then grows into the ivory page with the monogram before the invitation settles in.
-- Invitation (GSAP ScrollTrigger and SplitText, Lenis wheel smoothing): hero choreography, crossed ribbons that react to scroll speed, a portrait that wipes open with gentle parallax, a welcome line that brightens word by word, schedule cards from alternate sides, a traced dress-code border, RSVP letters over gold dust, and a gold reading-progress thread.
+- Cover: hearts drift over oxblood; an ivory card with floral corners, heart seal, names and an Open button. Opening pulses the seal, parts the flowers, lifts the card away in a blur and throws a burst of hearts.
+- Save the Date: a CSS envelope with an opened flap, a tilted photo (or monogram card) rising from the pocket, flowers beside it and a gold wax seal pressing down; names rise letter by letter over a faint church sketch.
+- Burgundy cards (ceremony, reception, schedule) lift into place; florals grow from their stems and sway with the scroll; the welcome line brightens word by word.
+- Gallery: a 3D coverflow with arrows, swipe, keyboard and gentle autoplay while in view.
+- Reception: rolling countdown digits, a month calendar with a beating heart on the date, Google and .ics calendar links.
+- Venue map with ceremony/reception toggle, dress code swatches, a timeline whose line draws down as entries arrive, a guestbook, and a gift box whose lid flies off to reveal the message.
 - Desktop extras: gold cursor ring with labels and magnetic buttons.
 
-Reduced motion skips every scripted effect and keeps the short crossfade. Focus moves to the invitation once the cover is gone. Markup opts into scroll effects with data attributes; see src/motion/useInvitationMotion.ts.
+Reduced motion skips every scripted effect and keeps short crossfades. Focus moves to the invitation once the cover is gone. Markup opts into scroll effects with data attributes; see src/motion/useInvitationMotion.ts.
 
 ## Assets
 
-`public/assets/botanical-placeholder.png` was created with the built-in image generator for this invitation. A configured photo takes its place in the frame, with the illustration retained as the fallback.
+`public/assets/botanical-placeholder.png` was created with the built-in image generator for this invitation. `public/assets/florals/branch.png` and `cluster.png` are transparent sprigs cut from it with an ffmpeg colour key (paper `#EDD8BE`); the gallery frames details of it until real photos are added.
 
 Artwork generation prompt:
 

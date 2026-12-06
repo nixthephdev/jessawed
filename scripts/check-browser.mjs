@@ -22,8 +22,8 @@ try {
     const page = await browser.newPage()
     await page.setViewport({ width, height, hasTouch: width < 700, isMobile: width < 700 })
     await page.goto(url, { waitUntil: 'networkidle0' })
-    const cover = await page.$eval('.cover', el => el.scrollWidth === el.clientWidth)
-    assert(cover, `Cover has horizontal overflow at ${width}px`)
+    const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth)
+    assert(await noOverflow(), `Cover has horizontal overflow at ${width}px`)
     const nameFits = await page.$eval('.cover h1', heading => {
       const range = document.createRange()
       range.selectNodeContents(heading)
@@ -31,23 +31,23 @@ try {
       return box.left >= 0 && box.right <= document.documentElement.clientWidth + 1
     })
     assert(nameFits, `Names clip at ${width}px`)
+    assert(await page.$eval('.floral', img => img.complete && img.naturalWidth > 0), 'Floral artwork did not load')
     if (width === 390 || width === 1440) {
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.cover-card')).opacity === '1')
       await page.screenshot({ path: `${output}/cover-${width}.png` })
     }
-    if (width === 390) {
+    if (width === 390 || width === 844) {
       assert(await page.$eval('audio', audio => audio.paused && audio.currentTime === 0))
-      await page.tap('.envelope-hit-area')
-      await page.waitForFunction(() => {
-        const flap = document.querySelector('.envelope__flap')
-        const card = document.querySelector('.envelope-card')
-        return flap?.style.transform.includes('rotateX') && card?.style.transform.includes('translateY')
-      })
+      // On a short landscape screen the card scrolls; tapping must still reach the button.
+      await page.$eval('.cover-card__open', button => button.scrollIntoView({ block: 'center' }))
+      await page.tap('.cover-card__open')
+      await page.waitForFunction(() => document.querySelector('.heart-burst'))
     } else {
       await page.keyboard.press('Tab')
-      assert(await page.$eval('.cover .button--light', el => document.activeElement === el && el.matches(':focus-visible')))
+      assert(await page.$eval('.cover-card__open', el => document.activeElement === el && el.matches(':focus-visible')))
       await page.keyboard.press(width === 320 ? 'Space' : 'Enter')
     }
-    await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN')
+    await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN', { timeout: 6000 })
     if (width === 390 || width === 1440) {
       await page.waitForFunction(() => document.querySelector('audio')?.currentTime > 0)
     }
@@ -58,9 +58,12 @@ try {
       await page.tap('button[aria-label="Play music"]')
       await page.waitForFunction(() => document.querySelector('audio')?.paused === false)
     }
-    await page.waitForFunction(() => document.querySelector('.portrait-image')?.naturalWidth > 0)
-    assert(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth))
-    assert(await page.$eval('.portrait-image', el => el.getBoundingClientRect().height > 300))
+    assert(await page.$('.monogram-card'), 'Monogram card missing from the envelope')
+    assert(await noOverflow(), `Invitation has horizontal overflow at ${width}px`)
+    await page.click('.gallery__arrow--next')
+    await page.waitForFunction(() => document.querySelector('.gallery__count')?.textContent?.trim().startsWith('2'))
+    await page.click('.present')
+    await page.waitForSelector('.gift__message')
     if (width === 390 || width === 1440) {
       await page.screenshot({ path: `${output}/invitation-${width}.png`, fullPage: true })
     }
@@ -71,11 +74,11 @@ try {
   await reduced.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true })
   await reduced.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   await reduced.goto(url, { waitUntil: 'networkidle0' })
-  await reduced.click('.cover .button--light')
+  await reduced.click('.cover-card__open')
   await reduced.waitForFunction(() => document.activeElement?.tagName === 'MAIN', { timeout: 900 })
   await reduced.waitForFunction(() => document.querySelector('audio')?.currentTime > 0)
-  console.log('Passed MP3 playback from envelope touch and keyboard opening, pause and resume, and playback with reduced motion.')
-  console.log('Passed cover and invitation layout at 320, 390, 844, and 1440px, touch and keyboard opening, focus transfer, reduced motion, and rendered botanical artwork.')
+  console.log('Passed MP3 playback from touch and keyboard opening, pause and resume, and playback with reduced motion.')
+  console.log('Passed cover and invitation layout at 320, 390, 844, and 1440px, landscape cover scrolling, gallery, gift box, focus transfer, and reduced motion.')
 
   fixtureServer = await createServer({
     server: { host: '127.0.0.1', port: 4180, strictPort: true },
@@ -101,21 +104,18 @@ try {
   })
   const fixtureUrl = 'http://127.0.0.1:4180/'
   await reduced.goto(fixtureUrl, { waitUntil: 'networkidle0' })
-  await reduced.click('.cover .button--light')
+  await reduced.click('.cover-card__open')
   await reduced.waitForFunction(() => {
-    const img = document.querySelector('.portrait-image')
+    const img = document.querySelector('.envelope__photo img')
     return img?.naturalWidth === 120 && getComputedStyle(img).objectPosition === '50% 38%'
   })
-  const frameHeight = await reduced.$eval('.portrait-frame', el => el.getBoundingClientRect().height)
+  const frameHeight = await reduced.$eval('.envelope__photo', el => el.getBoundingClientRect().height)
   simulateFailure = true
   await reduced.reload({ waitUntil: 'networkidle0' })
-  await reduced.click('.cover .button--light')
-  await reduced.waitForFunction(() => {
-    const img = document.querySelector('.portrait-image')
-    return img?.src.endsWith('/botanical-placeholder.png') && img.naturalWidth > 0
-  })
-  assert.equal(await reduced.$eval('.portrait-frame', el => el.getBoundingClientRect().height), frameHeight)
-  console.log('Passed configured image decoding, focal positioning, HTTP 404 fallback, and unchanged frame size.')
+  await reduced.click('.cover-card__open')
+  await reduced.waitForSelector('.envelope__photo .monogram-card')
+  assert.equal(await reduced.$eval('.envelope__photo', el => el.getBoundingClientRect().height), frameHeight)
+  console.log('Passed configured photo decoding, focal positioning, HTTP 404 fallback to the monogram, and unchanged frame size.')
 } finally {
   await browser?.close()
   await fixtureServer?.close()

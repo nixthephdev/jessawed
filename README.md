@@ -20,13 +20,20 @@ npm run preview
 
 ## Update wedding details
 
-Edit only `src/weddingConfig.ts`. It contains both names, wedding date, timezone, ceremony and reception details, directions links, attire, RSVP link, photo path, and focal point.
+Edit only `src/weddingConfig.ts`. It contains both names, parents' names, wedding date, timezone, ceremony and reception details, directions links, attire and colour swatches, the day's schedule, gallery photos, RSVP link, gift message, music, photo path, and focal point.
+
+**The date, venues, times and schedule in it now are sample values** for previewing the design. Replace them before sharing the link.
 
 - Leave an unconfirmed text field blank to show “To be announced.”
-- The countdown appears when a valid `date` and IANA `timezone` are set. It counts down to midnight on the wedding date in the venue’s timezone, for example `Asia/Singapore`.
+- The countdown, calendar and Add to Calendar links appear when a valid `date` and IANA `timezone` are set. The countdown runs to `ceremonyTime` (or midnight if no time is set) in the venue’s timezone, for example `Asia/Manila`.
+- The venue map embeds Google Maps for the venue name and address; guests can switch between ceremony and reception.
 - Each directions button appears only when its matching URL is filled.
-- The RSVP button appears only when `rsvpUrl` is filled.
-- `welcomeMessage` is the short line that lights up word by word as guests scroll. Clear it to hide that section.
+- The Confirm Attendance button appears only when `rsvpUrl` is filled, for example with a Google Form link.
+- `welcomeMessage` is the line on the ceremony card that lights up word by word as guests scroll.
+- `schedule` lists the day's timeline; each entry's `icon` is one of arrival, ceremony, photos, cocktails, dinner, toasts, cake, dance, sendoff. An empty list hides the section.
+- `gallery` lists photos for the 3D carousel (put the files in `public/photos/`). While empty, it shows details of the botanical artwork.
+- `giftMessage` is revealed when guests open the gift box. Clear it to hide the section.
+- The guestbook has no server: wishes are saved only in each guest's own browser. Connect a form or database service before relying on it to collect wishes.
 - Use `YYYY-MM-DD` for the date.
 
 ## Add the real couple photo
@@ -35,7 +42,7 @@ Edit only `src/weddingConfig.ts`. It contains both names, wedding date, timezone
 2. Set `photoPath` to `/photos/jessa-and-groom.jpg` in `src/weddingConfig.ts`.
 3. Adjust `photoFocalPoint` from `0` to `100`. `x` moves left/right and `y` moves up/down. For example, `{ x: 50, y: 30 }` keeps faces near the upper center on mobile.
 
-If the path is empty or the image cannot load, the original botanical illustration returns automatically.
+The photo appears tucked into the envelope under “Save the date”. If the path is empty or the image cannot load, a monogram card takes its place.
 
 ## Change the music
 
